@@ -80,7 +80,6 @@ Description: Provides access to a copy of the Human Cell Atlas, but with
     Human Cell Atlas Data Use Agreement), which differ from the package license
     (GPL-2). See the package documentation for details. 
 License: GPL-2
-Additional_repositories: https://chanzuckerberg.r-universe.dev
 Depends:
     R (>= 4.5.0)
 Imports:

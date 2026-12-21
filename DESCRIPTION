@@ -160,6 +160,7 @@ Collate:
     'interface_app.R'
     'metadata.R'
     'seurat.R'
+    'source_metadata.R'
     'unharmonised.R'
     'zzz.R'
 Language: en-US

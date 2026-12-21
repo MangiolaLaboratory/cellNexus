@@ -1,0 +1,83 @@
+test_that("source metadata stacks all five atlases with their source columns", {
+  skip_if_not_installed("arrow")
+  cache <- tempfile()
+  dir.create(cache)
+  on.exit(unlink(cache, recursive = TRUE), add = TRUE)
+  labels <- c("hta_2026", "prostate_2026", "scTME_2026")
+  for (atlas in labels) {
+    id <- unname(source_atlas_ids[atlas])
+    data <- tibble::tibble(
+      atlas_id = id,
+      cell_id = 1L,
+      file_id_cellNexus_single_cell = "file",
+      tissue = atlas
+    )
+    data[[paste0(atlas, "_field")]] <- TRUE
+    data[[if (atlas == "hta_2026") "nfeature_expressed_threshold"
+      else "nfeature_expressed_thresh"]] <- 20L
+    arrow::write_parquet(data, file.path(cache, source_parquet_files[id]))
+  }
+  testthat::local_mocked_bindings(
+    get_census_metadata = function(census_version, parquet_path) {
+      arrow::write_parquet(tibble::tibble(
+        dataset_id = "dataset", observation_joinid = "obs", tissue = census_version
+      ), parquet_path)
+    }
+  )
+
+  result <- get_source_metadata(cache_directory = cache) |> dplyr::collect()
+  expect_setequal(result$atlas_id, unname(source_atlas_ids))
+  expect_setequal(result$tissue, c(unname(source_census_versions), labels))
+  expect_equal(sum(is.na(result$hta_2026_field)), 4)
+  expect_equal(result$nfeature_expressed_threshold[!is.na(result$cell_id)], rep(20L, 3))
+  expect_false("nfeature_expressed_thresh" %in% names(result))
+})
+
+test_that("source joins use release-specific keys and keep unmatched cells", {
+  skip_if_not_installed("arrow")
+  cache <- tempfile()
+  dir.create(cache)
+  on.exit(unlink(cache, recursive = TRUE), add = TRUE)
+  input <- tibble::tibble(
+    atlas_id = c("cellxgene_2024/0.2.0", "hca_2025/0.2.0",
+      rep("hta_2026/0.4.0", 3)),
+    dataset_id = "dataset",
+    observation_joinid = c("obs", "obs", NA, NA, NA),
+    cell_id = 1,
+    file_id_cellNexus_single_cell = c("file", "file", "file", "other", "absent"),
+    tissue = "curated",
+    row = seq_len(5)
+  )
+  path <- file.path(cache, "hta_2026.v0.2.0.parquet")
+  hta <- tibble::tibble(
+    atlas_id = "hta_2026/0.4.0", cell_id = 1L,
+    file_id_cellNexus_single_cell = c("file", "other"),
+    tissue = c("hta", "other hta"), hta_field = 42L
+  )
+  arrow::write_parquet(hta, path)
+  testthat::local_mocked_bindings(
+    get_census_metadata = function(census_version, observation_ids) {
+      expect_identical(observation_ids, "obs")
+      arrow::Table$create(
+        dataset_id = "dataset", observation_joinid = "obs", tissue = census_version
+      )
+    }
+  )
+
+  con <- DBI::dbConnect(duckdb::duckdb())
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  metadata <- dplyr::copy_to(con, input)
+  joined <- join_source_metadata(dplyr::group_by(metadata, .data$row), cache)
+  expect_s3_class(joined, "tbl_sql")
+  expect_identical(dplyr::group_vars(joined), "row")
+  result <- joined |> dplyr::arrange(.data$row) |> dplyr::collect()
+  expect_equal(result$row, input$row)
+  expect_equal(result$tissue, input$tissue)
+  expect_equal(result$tissue_source, c("2024-07-01", "2025-11-08", "hta", "other hta", NA))
+  expect_equal(result$hta_field, c(NA, NA, 42L, 42L, NA))
+
+  duplicate_cache <- file.path(cache, "duplicates")
+  dir.create(duplicate_cache)
+  arrow::write_parquet(dplyr::bind_rows(hta, hta[1, ]), file.path(duplicate_cache, basename(path)))
+  expect_error(join_source_metadata(metadata, duplicate_cache), "duplicate cell keys")
+})

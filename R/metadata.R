@@ -360,12 +360,14 @@ join_census_table <- function(tbl,
 #'   [Census release changelog](https://chanzuckerberg.github.io/cellxgene-census/cellxgene_census_docsite_data_release_info.html).
 #'   To find the LTS version associated with a specific cellNexus atlas, use
 #'   [get_atlas_versions()].
-#' @return A standard Arrow Table of human primary-data cell metadata from the Census,
-#'   materialized from the lazy SOMA iterator.
+#' @param observation_ids Optional Census observation IDs to request.
+#' @param parquet_path Optional output path for a streamed Parquet snapshot.
+#' @return An Arrow Table of human primary-data cell metadata, or the Parquet
+#'   path invisibly when `parquet_path` is supplied.
 #' @importFrom cli cli_abort cli_alert_info
 #' @keywords internal
 #' @noRd
-get_census_metadata <- function(census_version) {
+get_census_metadata <- function(census_version, observation_ids = NULL, parquet_path = NULL) {
   if (!nzchar(system.file(package = "cellxgene.census"))) {
     cli_abort(c(
       "The {.pkg cellxgene.census} package is required.",
@@ -383,11 +385,42 @@ get_census_metadata <- function(census_version) {
   on.exit(census$close(), add = TRUE)
   
   metadata <- census$get("census_data")$get("homo_sapiens")$get("obs")
-  
+  value_filter <- "is_primary_data == 'TRUE'"
+  if (!is.null(observation_ids)) {
+    if (!length(observation_ids)) {
+      # Return an empty table with the source schema.
+      return(metadata$read(value_filter = "is_primary_data == 'TRUE' & is_primary_data == 'FALSE'")$concat())
+    }
+    ids <- paste(encodeString(observation_ids, quote = '"'), collapse = ", ")
+    value_filter <- paste0(value_filter, " & observation_joinid %in% c(", ids, ")")
+  }
+
   cli_alert_info("Reading Census obs table.")
-  census_metadata <- metadata$read(
-    value_filter = "is_primary_data == 'TRUE'"
-  )$concat()
+  observations <- metadata$read(value_filter = value_filter)
+  if (is.null(parquet_path)) {
+    return(observations$concat())
+  }
+
+  dir.create(dirname(parquet_path), recursive = TRUE, showWarnings = FALSE)
+  temporary_path <- tempfile(tmpdir = dirname(parquet_path), fileext = ".parquet")
+  on.exit(unlink(temporary_path), add = TRUE)
+  batch <- observations$read_next()
+  stream <- arrow::FileOutputStream$create(temporary_path)
+  on.exit(stream$close(), add = TRUE, after = FALSE)
+  writer <- arrow::ParquetFileWriter$create(
+    batch$schema, stream,
+    properties = arrow::ParquetWriterProperties$create(batch$schema$names)
+  )
+  while (!is.null(batch)) {
+    writer$WriteTable(arrow::Table$create(batch), chunk_size = 100000L)
+    batch <- observations$read_next()
+  }
+  writer$Close()
+  stream$close()
+  if (!file.rename(temporary_path, parquet_path)) {
+    cli::cli_abort("Could not cache the Census snapshot at {.path {parquet_path}}.")
+  }
+  invisible(parquet_path)
 }
 
 #' Retrieve Metadata from CELLxGENE Data Portal

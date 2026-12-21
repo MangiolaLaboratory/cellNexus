@@ -11,7 +11,7 @@ object corresponding to the samples in that data frame
 ``` r
 get_single_cell_experiment(
   data,
-  assays = "counts",
+  assays,
   cell_aggregation = "",
   cache_directory = get_default_cache_dir(),
   repository = COUNTS_URL,
@@ -41,12 +41,12 @@ al.,2026](https://www.biorxiv.org/content/10.64898/2026.04.14.718336v3)
 
 - assays:
 
-  A character vector specifying the desired assay(s) to be requested.
-  Valid elements include "counts", "cpm", "rank", and "sct" for
-  single-cell analyses The default setting retrieves only the counts
-  assay. If your analysis involves a smaller set of genes, consider
-  using the "cpm" assay. The "rank" assay is suited for signature
-  calculations across millions of cells.
+  A character vector of assays to request. Required: there is no
+  default. Valid values are `"cpm"`, `"rank"`, and `"sct"`.`"cpm"` is
+  counts per million. `"rank"` is suited to signature calculations
+  across many cells. `"sct"` is the SCTransform assay and includes only
+  quality-controlled cells. Read the package documentation to choose an
+  assay.
 
 - cell_aggregation:
 
@@ -95,7 +95,7 @@ Human Cell Atlas data." bioRxiv (2026). doi:10.64898/2026.04.14.718336.
 ``` r
 # Use the lightweight sample database URL (for fast checks during development only)
 meta <- get_metadata(cloud_metadata = cellNexus::SAMPLE_DATABASE_URL) |> head(2)
-sce <- get_single_cell_experiment(meta)
+sce <- get_single_cell_experiment(meta, assays = "cpm")
 #> ℹ Realising metadata.
 #> ℹ Synchronising files
 #> ℹ Reading files.

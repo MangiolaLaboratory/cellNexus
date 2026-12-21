@@ -1,6 +1,20 @@
 \name{NEWS}
 \title{News for Package \pkg{cellNexus}}
 
+\section{News in version 1.0.1}{
+\itemize{
+    \item The \code{counts} assay is no longer available from
+    \code{get_single_cell_experiment()}, \code{get_SingleCellExperiment()},
+    and \code{get_seurat()}.
+    \item Those functions no longer default to \code{counts}. \code{assays}
+    is required. Callers must set it to one or more of \code{"cpm"},
+    \code{"rank"}, and \code{"sct"}.
+    \item \code{get_pseudobulk()} is unchanged and still uses the
+    \code{counts} assay, which matches the atlas file structure.
+    \item The example dataset \code{pbmc3k_sce} now uses a numeric
+    \code{cell_id} from 1 to 500. Matrix column names use the same indices.
+}}
+
 \section{News in version 0.99.35}{
 \itemize{
     \item Metadata version bumps: \code{hca_2024} now points to

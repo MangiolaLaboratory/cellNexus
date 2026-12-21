@@ -50,11 +50,11 @@ get_SingleCellExperiment <- function(...) {
 #'   and atlas name in format (e.g cellxgene_2024/0.1.0) for internal use.
 #'   They can be obtained from the [get_metadata()] function.
 #'   Use `get_atlas_versions()` to download atlas versions data frame.
-#' @param assays A character vector specifying the desired assay(s) to be requested.
-#'   Valid elements include "counts", "cpm", "rank", and "sct" for single-cell analyses
-#'   The default setting retrieves only the counts assay.
-#'   If your analysis involves a smaller set of genes, consider using the "cpm" assay.
-#'   The "rank" assay is suited for signature calculations across millions of cells.
+#' @param assays A character vector of assays to request. Required: there is no
+#'   default. Valid values are `"cpm"`, `"rank"`, and `"sct"`.`"cpm"` is counts per
+#'   million. `"rank"` is suited to signature calculations across many cells.
+#'   `"sct"` is the SCTransform assay and includes only quality-controlled cells.
+#'   Read the package documentation to choose an assay.
 #' @param cell_aggregation A character vector that specifies which cell aggregation
 #'   strategy should be applied. This will create a corresponding subdirectory
 #'   in the cache directory. Single cell level is applied by default.
@@ -77,13 +77,13 @@ get_SingleCellExperiment <- function(...) {
 #' @importFrom glue glue
 #' @importFrom SummarizedExperiment colData assayNames<-
 #' @importFrom checkmate assert check_subset check_true
-#' @importFrom cli cli_alert_success cli_alert_info cli_alert_warning
+#' @importFrom cli cli_alert_success cli_alert_info cli_alert_warning cli_abort
 #' @importFrom rlang .data
 #' @importFrom S4Vectors DataFrame
 #' @examples
 #' # Use the lightweight sample database URL (for fast checks during development only)
 #' meta <- get_metadata(cloud_metadata = cellNexus::SAMPLE_DATABASE_URL) |> head(2)
-#' sce <- get_single_cell_experiment(meta)
+#' sce <- get_single_cell_experiment(meta, assays = "cpm")
 #' @export
 #' @references Shen, M., Y. Gao, N. Liu, D. Bhuva, M. Milton, J. Henao,
 #'   J. Andrews, E. Yang, C. Zhan, N. Liu, S. Si, J. W. Hutchison,
@@ -93,12 +93,19 @@ get_SingleCellExperiment <- function(...) {
 #'   doi:10.64898/2026.04.14.718336.
 #' @source [Shen et al.,2026](https://www.biorxiv.org/content/10.64898/2026.04.14.718336v3)
 get_single_cell_experiment <- function(data,
-                                       assays = "counts",
+                                       assays,
                                        cell_aggregation = "",
                                        cache_directory = get_default_cache_dir(),
                                        repository = COUNTS_URL,
                                        features = NULL,
                                        download_only = FALSE) {
+  if (missing(assays)) {
+    cli_abort(c(
+      "{.arg assays} has no default.",
+      "i" = "Specify one or more of {.val cpm}, {.val rank}, and {.val sct}.",
+      "i" = "See the package documentation to choose an assay."
+    ))
+  }
   raw_data <- collect(data)
   assert(
     check_true(inherits(raw_data, "tbl")),
@@ -555,7 +562,7 @@ get_metacell <- function(data,
         cli_alert_warning(paste(
           "cellNexus says: No SCT files were found for any sample in your query.",
           "SCT normalisation appears to have failed for every sample.",
-          "Try a different set of samples or use assays = \"counts\" instead."
+          "Try a different set of samples or use assays = \"cpm\" or \"rank\" instead."
         ))
         return(NULL)
       }
@@ -686,12 +693,9 @@ get_metacell <- function(data,
 #'   atlas name in format (e.g cellxgene_2024/0.1.0) for internal use.
 #'   They can be obtained from the [get_metadata()] function.
 #'   Use `get_atlas_versions()` to download atlas versions data frame.
-#' @param assays A character vector specifying the desired assay(s) to be requested.
-#'   Valid elements include "counts", "cpm", "rank", and "sct" for single-cell analyses, or
-#'   "counts" for pseudobulk analyses.
-#'   The default setting retrieves only the counts assay.
-#'   If your analysis involves a smaller set of genes, consider using the "cpm" assay.
-#'   The "rank" assay is suited for signature calculations across millions of cells.
+#' @param assays A character vector of assays to request.
+#'   Single-cell analyses accept `"cpm"`, `"rank"`, and `"sct"`, and have no
+#'   default.
 #' @param cell_aggregation A character vector that specifies which cell aggregation strategy
 #' should be applied. This will create  a corresponding subdirectory in the atlas cache.
 #' Choose one of the following: single_cell, pseudobulk
@@ -720,15 +724,40 @@ get_metacell <- function(data,
 #' @noRd
 validate_data <- function(
   data,
-  assays = "counts",
+  assays,
   cell_aggregation,
   cache_directory = get_default_cache_dir(),
   repository = COUNTS_URL,
   features = NULL
 ) {
-  # Parameter validation
-  if (!all(assays %in% names(assay_map))) {
-    cli_abort('assays must be a character vector containing counts and/or "cpm" and/or "rank" and/or "sct"')
+  single_cell_aggregation <- !(
+    identical(cell_aggregation, "pseudobulk") ||
+      (is.character(cell_aggregation) &&
+        length(cell_aggregation) == 1L &&
+        grepl("^metacell", cell_aggregation))
+  )
+  if (single_cell_aggregation) {
+    if (missing(assays) || is.null(assays) || length(assays) == 0L || anyNA(assays)) {
+      cli_abort(c(
+        "{.arg assays} has no default.",
+        "i" = "Specify one or more of {.val cpm}, {.val rank}, and {.val sct}."
+      ))
+    }
+    if (any(assays == "counts")) {
+      cli_abort(c(
+        "The {.val counts} assay is no longer available for single-cell download.",
+        "i" = "Specify one or more of {.val cpm}, {.val rank}, and {.val sct}.",
+        "i" = "See the package documentation to choose an assay."
+      ))
+    }
+    allowed_assays <- c("cpm", "rank", "sct")
+  } else {
+    allowed_assays <- names(assay_map)
+  }
+  if (missing(assays) || !all(assays %in% allowed_assays)) {
+    cli_abort(
+      "assays must be a character vector containing {paste(allowed_assays, collapse = ' and/or ')}"
+    )
   }
   assert(
     check_true(!anyDuplicated(assays)),

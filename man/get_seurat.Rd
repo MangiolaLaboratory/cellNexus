@@ -19,11 +19,11 @@ and \code{atlas_id} columns, which correspond to a single cell ID, file subdivis
 and atlas name in format (e.g cellxgene_2024/0.1.0) for internal use.
 They can be obtained from the \code{\link[=get_metadata]{get_metadata()}} function.
 Use \code{get_atlas_versions()} to download atlas versions data frame.}
-    \item{\code{assays}}{A character vector specifying the desired assay(s) to be requested.
-Valid elements include "counts", "cpm", "rank", and "sct" for single-cell analyses
-The default setting retrieves only the counts assay.
-If your analysis involves a smaller set of genes, consider using the "cpm" assay.
-The "rank" assay is suited for signature calculations across millions of cells.}
+    \item{\code{assays}}{A character vector of assays to request. Required: there is no
+default. Valid values are \code{"cpm"}, \code{"rank"}, and \code{"sct"}.\code{"cpm"} is counts per
+million. \code{"rank"} is suited to signature calculations across many cells.
+\code{"sct"} is the SCTransform assay and includes only quality-controlled cells.
+Read the package documentation to choose an assay.}
     \item{\code{cell_aggregation}}{A character vector that specifies which cell aggregation
 strategy should be applied. This will create a corresponding subdirectory
 in the cache directory. Single cell level is applied by default.}
@@ -44,7 +44,8 @@ synchronised to \code{cache_directory} but not read or assembled. Returns
 A Seurat object containing the same data as a call to
 \code{\link[=get_single_cell_experiment]{get_single_cell_experiment()}}, or \code{invisible(NULL)} when
 \code{download_only = TRUE}. All requested assays are present in the
-returned object under their original names (e.g. \code{"counts"}, \code{"cpm"}).
+returned object under their original names (e.g. \code{"cpm"}, \code{"sct"}).
+\code{assays} is required and has no default. See \code{\link[=get_single_cell_experiment]{get_single_cell_experiment()}}.
 }
 \description{
 Given a data frame of HCA metadata, returns a Seurat object corresponding to
@@ -53,7 +54,7 @@ the samples in that data frame
 \examples{
 # Use the lightweight sample database URL (for fast checks during development only)
 meta <- get_metadata(cloud_metadata = cellNexus::SAMPLE_DATABASE_URL) |> head(2)
-seurat <- get_seurat(meta)
+seurat <- get_seurat(meta, assays = "cpm")
 }
 \references{
 Shen, M., Y. Gao, N. Liu, D. Bhuva, M. Milton, J. Henao,

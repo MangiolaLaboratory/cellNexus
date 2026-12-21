@@ -19,12 +19,13 @@ as.sparse.DelayedMatrix <- function(x, ...) {
 #' @return A Seurat object containing the same data as a call to
 #'   [get_single_cell_experiment()], or `invisible(NULL)` when
 #'   `download_only = TRUE`. All requested assays are present in the
-#'   returned object under their original names (e.g. `"counts"`, `"cpm"`).
+#'   returned object under their original names (e.g. `"cpm"`, `"sct"`).
+#'   `assays` is required and has no default. See [get_single_cell_experiment()].
 #' @importFrom SummarizedExperiment assayNames assay
 #' @examples
 #' # Use the lightweight sample database URL (for fast checks during development only)
 #' meta <- get_metadata(cloud_metadata = cellNexus::SAMPLE_DATABASE_URL) |> head(2)
-#' seurat <- get_seurat(meta)
+#' seurat <- get_seurat(meta, assays = "cpm")
 #' @references Shen, M., Y. Gao, N. Liu, D. Bhuva, M. Milton, J. Henao,
 #'   J. Andrews, E. Yang, C. Zhan, N. Liu, S. Si, J. W. Hutchison,
 #'   M. H. Shakeel, M. Morgan, A. T. Papenfuss, J. Iskander, J. M. Polo,

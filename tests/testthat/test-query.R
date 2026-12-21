@@ -40,7 +40,7 @@ test_that("get_SingleCellExperiment() syncs appropriate files", {
     head(2)
 
   # The remote dataset should have many genes
-  sce <- get_SingleCellExperiment(meta, cache_directory = temp)
+  sce <- get_SingleCellExperiment(meta, assays = "cpm", cache_directory = temp)
 
   sce <- sce[, sce$file_id_cellNexus_single_cell == test_file]
 
@@ -64,7 +64,7 @@ test_that(
       distinct(atlas_id) |>
       pull()
 
-    assay_names <- c("counts", "cpm")
+    assay_names <- c("cpm", "rank")
 
     temp <- tempfile()
 
@@ -78,13 +78,17 @@ test_that(
       expect_setequal(assay_names)
 
     # If we request one assay, we get one assays
-    get_SingleCellExperiment(meta,
-      cache_directory = temp,
-      assays = "counts"
-    ) |>
-      assays() |>
-      names() |>
-      expect_setequal("counts")
+    expect_error(
+      get_SingleCellExperiment(meta,
+        cache_directory = temp,
+        assays = "counts"
+      ),
+      "counts"
+    )
+    expect_error(
+      get_SingleCellExperiment(meta, cache_directory = temp),
+      "no default"
+    )
     get_SingleCellExperiment(meta,
       cache_directory = temp,
       assays = "cpm"
@@ -100,13 +104,13 @@ test_that("The features argument to get_SingleCellExperiment subsets genes", {
     head(2)
 
   # The un-subset dataset should have many genes
-  sce_full <- get_SingleCellExperiment(meta) |>
+  sce_full <- get_SingleCellExperiment(meta, assays = "cpm") |>
     row.names() |>
     length()
   expect_gt(sce_full, 1)
 
   # The subset dataset should only have one gene
-  sce_subset <- get_SingleCellExperiment(meta, features = "ENSG00000010610") |>
+  sce_subset <- get_SingleCellExperiment(meta, assays = "cpm", features = "ENSG00000010610") |>
     row.names() |>
     length()
   expect_equal(sce_subset, 1)
@@ -118,8 +122,8 @@ test_that("get_seurat() returns the appropriate data in Seurat format", {
   meta <- get_metadata(cloud_metadata = SAMPLE_DATABASE_URL) |>
     head(2)
 
-  sce <- get_SingleCellExperiment(meta, features = "ENSG00000010610")
-  seurat <- get_seurat(meta, features = "ENSG00000010610")
+  sce <- get_SingleCellExperiment(meta, assays = "cpm", features = "ENSG00000010610")
+  seurat <- get_seurat(meta, assays = "cpm", features = "ENSG00000010610")
 
   # The output should be a Seurat object
   expect_s4_class(seurat, "Seurat")
@@ -134,11 +138,11 @@ test_that("get_seurat() with multiple assays returns all assays in the Seurat ob
   meta <- get_metadata(cloud_metadata = SAMPLE_DATABASE_URL) |>
     head(2)
 
-  seurat <- get_seurat(meta, assays = c("counts", "cpm"), features = "ENSG00000010610")
+  seurat <- get_seurat(meta, assays = c("cpm", "rank"), features = "ENSG00000010610")
 
   expect_s4_class(seurat, "Seurat")
-  expect_true("counts" %in% SeuratObject::Assays(seurat))
   expect_true("cpm" %in% SeuratObject::Assays(seurat))
+  expect_true("rank" %in% SeuratObject::Assays(seurat))
 })
 
 test_that("get_seurat() with only cpm assay succeeds and returns a Seurat object", {
@@ -163,13 +167,13 @@ test_that("as.sparse() works on DelayedMatrix", {
 test_that("validate_data() returns list with expected names", {
   meta <- get_metadata(cloud_metadata = SAMPLE_DATABASE_URL, cache_directory = tempdir()) |>
     head(1)
-  out <- cellNexus:::validate_data(meta, "counts", "single_cell", tempdir(), NULL, NULL)
+  out <- cellNexus:::validate_data(meta, "cpm", "single_cell", tempdir(), NULL, NULL)
   expect_type(out, "list")
   expect_setequal(
     names(out),
     c("data", "repository", "assays", "cache_directory", "features", "cell_aggregation", "atlas_name")
   )
-  expect_identical(out$assays, "counts")
+  expect_identical(out$assays, "cpm")
   expect_identical(out$cell_aggregation, "single_cell")
 })
 
@@ -180,6 +184,12 @@ test_that("validate_data() errors on invalid assays", {
     cellNexus:::validate_data(meta, "invalid_assay", "single_cell", tempdir(), NULL, NULL),
     "assays must be"
   )
+  expect_error(
+    cellNexus:::validate_data(meta, "counts", "single_cell", tempdir(), NULL, NULL),
+    "counts"
+  )
+  pb <- cellNexus:::validate_data(meta, "counts", "pseudobulk", tempdir(), NULL, NULL)
+  expect_identical(pb$assays, "counts")
 })
 
 test_that("get_SingleCellExperiment() assigns the right cell ID to each cell", {
@@ -195,13 +205,13 @@ test_that("get_SingleCellExperiment() assigns the right cell ID to each cell", {
   # Force the file to be cached
   get_metadata(cloud_metadata = SAMPLE_DATABASE_URL) |>
     filter(dataset_id == id) |>
-    get_SingleCellExperiment()
+    get_SingleCellExperiment(assays = "cpm")
 
   # Load the SCE from cache directly
   assay_1 <- cellNexus:::get_default_cache_dir() |>
-    file.path(atlas_id, "counts", file_id_cellNexus_single_cell) |>
+    file.path(atlas_id, "cpm", file_id_cellNexus_single_cell) |>
     zellkonverter::readH5AD(reader = "R", use_hdf5 = TRUE) |>
-    assay("counts") |>
+    assay("cpm") |>
     as.matrix()
 
   # Make a SCE that has the right column names, but reversed
@@ -215,8 +225,8 @@ test_that("get_SingleCellExperiment() assigns the right cell ID to each cell", {
       atlas_id = atlas_id
     ) |>
     arrange(-row_number()) |>
-    get_SingleCellExperiment(assays = "counts") |>
-    assay("counts") |>
+    get_SingleCellExperiment(assays = "cpm") |>
+    assay("cpm") |>
     as.matrix()
 
   colnames(assay_2) <- sub("_1", "", x = colnames(assay_2))
@@ -328,7 +338,7 @@ test_that("get_single_cell_experiment() expect to combine local and cloud counts
   cache <- tempdir()
 
   meta_path <- file.path(cache, "pbmc3k_metadata.parquet")
-  assay <- "counts"
+  assay <- "cpm"
 
   pbmc3k_metadata <- pbmc3k_sce |>
     S4Vectors::metadata() |>
@@ -364,7 +374,7 @@ test_that("get_single_cell_experiment() expect to combine local and cloud counts
 
   sce <- get_metadata(local_metadata = meta_path, cloud_metadata = SAMPLE_DATABASE_URL) |>
     filter(file_id_cellNexus_single_cell %in% c(file_id_from_cloud, file_id_local)) |>
-    get_single_cell_experiment(cache_directory = cache)
+    get_single_cell_experiment(assays = "cpm", cache_directory = cache)
 
   expect_contains(colData(sce)[, "sample_id"] |>
     unique(), "pbmc3k")

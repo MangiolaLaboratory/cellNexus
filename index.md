@@ -18,7 +18,7 @@ The harmonisation pipeline standardises data across datasets so queries are cons
 
 1. Metadata are retrieved from cloud-hosted harmonised tables.
 2. Standardised quality control removes empty droplets, dead/damaged cells, and likely doublets.
-3. Cell-level data are served through common assay layers (`counts`, `cpm`, `sct`, `pseudobulk`).
+3. Single-cell data are served through `cpm`, `rank`, and `sct`. Callers must name the assay.
 4. Outputs are returned in analysis-ready R formats such as `SingleCellExperiment` and `Seurat`.
 
 ### Quality control steps 
@@ -132,7 +132,7 @@ query <- metadata |>
     str_like(cell_type, "%CD4%")
   )
 
-sce <- get_single_cell_experiment(query, assays = c("counts", "cpm"))
+sce <- get_single_cell_experiment(query, assays = "cpm")
 pb <- get_pseudobulk(query)
 ```
 
@@ -158,7 +158,7 @@ query = metadata.filter("""
                      cell_type == 'T cell'
                      """)
 
-sc = get_anndata(query, ["counts","cpm"])
+sc = get_anndata(query, assay="cpm")
 pb = get_pseudobulk(query)
 
 conn.close()

@@ -133,8 +133,8 @@ For all versions:
 [10.5281/zenodo.22668580](https://zenodo.org/records/22668580).
 
 The following sections demonstrate the metadata, quality control,
-generation of raw and normalised counts, and pseudobulk construction for
-the specified query.
+generation of normalised counts, and pseudobulk construction for the
+specified query.
 
 ``` r
 metadata <- get_metadata()
@@ -142,26 +142,26 @@ metadata
 ```
 
     #> # Source:   SQL [?? x 33]
-    #> # Database: DuckDB 1.4.3 [unknown@Linux 5.14.0-570.123.1.el9_6.x86_64:R 4.5.3/:memory:]
-    #>    cell_id observation_joinid dataset_id        sample_id donor_id feature_count age_days nFeature_expressed_i…¹ nCount_RNA
-    #>      <dbl> <chr>              <chr>             <chr>     <chr>            <int>    <int>                  <int>      <dbl>
-    #>  1    7951 V^DVv&wmix         ca46ffe6-0a26-4d… 86fbf754… Hs254            28675    14965                    670      9708.
-    #>  2     430 bE&g|Ty{lq         ca46ffe6-0a26-4d… 86fbf754… Hs254            28675    14965                    576      8940.
-    #>  3   10537 +P10$OJbtq         ca46ffe6-0a26-4d… 86fbf754… Hs254            28675    14965                   1846      9878.
-    #>  4    4681 `rtxaAa~)4         ca46ffe6-0a26-4d… 86fbf754… Hs254            28675    14965                    642      9520.
-    #>  5   10538 YTZT;WA*H1         ca46ffe6-0a26-4d… 86fbf754… Hs254            28675    14965                   1206      9817.
-    #>  6   11685 q6&?h```1s         ca46ffe6-0a26-4d… 86fbf754… Hs254            28675    14965                   1378      9663.
-    #>  7   10539 {Ij`DT8SD?         ca46ffe6-0a26-4d… 86fbf754… Hs254            28675    14965                    929      9834.
-    #>  8    4682 s1e`j)^y54         ca46ffe6-0a26-4d… 86fbf754… Hs254            28675    14965                   2611      9527.
-    #>  9    4683 0G5XsAaJ&m         ca46ffe6-0a26-4d… 86fbf754… Hs254            28675    14965                    517      9318.
-    #> 10   10540 GPsK`oVmW=         ca46ffe6-0a26-4d… 86fbf754… Hs254            28675    14965                   1218      9649.
+    #> # Database: DuckDB 1.4.3 [unknown@Linux 5.14.0-570.159.1.el9_6.x86_64:R 4.5.3/:memory:]
+    #>    cell_id observation_joinid dataset_id             sample_id donor_id feature_count age_days nFeature_expressed_i…¹ nCount_RNA empty_droplet
+    #>      <dbl> <chr>              <chr>                  <chr>     <chr>            <int>    <int>                  <int>      <dbl> <lgl>        
+    #>  1    7951 V^DVv&wmix         ca46ffe6-0a26-4d8d-82… 86fbf754… Hs254            28675    14965                    670      9708. FALSE        
+    #>  2     430 bE&g|Ty{lq         ca46ffe6-0a26-4d8d-82… 86fbf754… Hs254            28675    14965                    576      8940. FALSE        
+    #>  3   10537 +P10$OJbtq         ca46ffe6-0a26-4d8d-82… 86fbf754… Hs254            28675    14965                   1846      9878. FALSE        
+    #>  4    4681 `rtxaAa~)4         ca46ffe6-0a26-4d8d-82… 86fbf754… Hs254            28675    14965                    642      9520. FALSE        
+    #>  5   10538 YTZT;WA*H1         ca46ffe6-0a26-4d8d-82… 86fbf754… Hs254            28675    14965                   1206      9817. FALSE        
+    #>  6   11685 q6&?h```1s         ca46ffe6-0a26-4d8d-82… 86fbf754… Hs254            28675    14965                   1378      9663. FALSE        
+    #>  7   10539 {Ij`DT8SD?         ca46ffe6-0a26-4d8d-82… 86fbf754… Hs254            28675    14965                    929      9834. FALSE        
+    #>  8    4682 s1e`j)^y54         ca46ffe6-0a26-4d8d-82… 86fbf754… Hs254            28675    14965                   2611      9527. FALSE        
+    #>  9    4683 0G5XsAaJ&m         ca46ffe6-0a26-4d8d-82… 86fbf754… Hs254            28675    14965                    517      9318. FALSE        
+    #> 10   10540 GPsK`oVmW=         ca46ffe6-0a26-4d8d-82… 86fbf754… Hs254            28675    14965                   1218      9649. FALSE        
     #> # ℹ more rows
     #> # ℹ abbreviated name: ¹​nFeature_expressed_in_sample
-    #> # ℹ 24 more variables: empty_droplet <lgl>, cell_type_unified_ensemble <chr>, is_immune <lgl>, subsets_Mito_percent <int>,
-    #> #   subsets_Ribo_percent <int>, high_mitochondrion <lgl>, high_ribosome <lgl>, alive <lgl>, scDblFinder.class <chr>,
-    #> #   file_id_cellNexus_single_cell <chr>, file_id_cellNexus_pseudobulk <chr>, count_upper_bound <dbl>,
-    #> #   nfeature_expressed_threshold <dbl>, inversed_inferred_distribution <chr>, inferred_distribution <chr>,
-    #> #   cell_annotation_blueprint_singler <chr>, cell_annotation_monaco_singler <chr>, cell_annotation_azimuth_l2 <chr>, …
+    #> # ℹ 23 more variables: cell_type_unified_ensemble <chr>, is_immune <lgl>, subsets_Mito_percent <int>, subsets_Ribo_percent <int>,
+    #> #   high_mitochondrion <lgl>, high_ribosome <lgl>, alive <lgl>, scDblFinder.class <chr>, file_id_cellNexus_single_cell <chr>,
+    #> #   file_id_cellNexus_pseudobulk <chr>, count_upper_bound <dbl>, nfeature_expressed_threshold <dbl>, inversed_inferred_distribution <chr>,
+    #> #   inferred_distribution <chr>, cell_annotation_blueprint_singler <chr>, cell_annotation_monaco_singler <chr>,
+    #> #   cell_annotation_azimuth_l2 <chr>, ethnicity_flagging_score <dbl>, low_confidence_ethnicity <chr>, .aggregated_cells <int>, …
 
 ### Quality control
 
@@ -203,80 +203,23 @@ metadata <- metadata |>
 metadata |>
   dplyr::distinct(tissue, cell_type_unified_ensemble)
 #> # Source:   SQL [?? x 2]
-#> # Database: DuckDB 1.4.3 [unknown@Linux 5.14.0-570.123.1.el9_6.x86_64:R 4.5.3/:memory:]
-#>    tissue                  cell_type_unified_ensemble
-#>    <chr>                   <chr>                     
-#>  1 sigmoid colon           b memory                  
-#>  2 sigmoid colon           cdc                       
-#>  3 mesenteric lymph node   t cd4                     
-#>  4 mesenteric lymph node   b                         
-#>  5 upper lobe of left lung pdc                       
-#>  6 upper lobe of left lung progenitor                
-#>  7 upper lobe of left lung Unknown                   
-#>  8 upper lobe of left lung treg                      
-#>  9 upper lobe of left lung b naive                   
-#> 10 ascending colon         cd4 tcm                   
+#> # Database: DuckDB 1.4.3 [unknown@Linux 5.14.0-570.159.1.el9_6.x86_64:R 4.5.3/:memory:]
+#>    tissue                cell_type_unified_ensemble
+#>    <chr>                 <chr>                     
+#>  1 sigmoid colon         macrophage                
+#>  2 sigmoid colon         glial                     
+#>  3 sigmoid colon         cytotoxic                 
+#>  4 mesenteric lymph node cd14 mono                 
+#>  5 mesenteric lymph node cd4 tem                   
+#>  6 mesenteric lymph node cd8 tem                   
+#>  7 mesenteric lymph node cd4 th1/th17 em           
+#>  8 cortex of kidney      macrophage                
+#>  9 renal medulla         plasma                    
+#> 10 renal medulla         cd14 mono                 
 #> # ℹ more rows
 ```
 
 ## Download single-cell RNA sequencing counts
-
-### Query raw counts
-
-``` r
-single_cell_counts <-
-  metadata |>
-  dplyr::filter(
-    self_reported_ethnicity == "African American" &
-      assay == "10x 3' v3" &
-      tissue == "breast" &
-      cell_type == "T cell"
-  ) |>
-  get_single_cell_experiment()
-#> ℹ Realising metadata.
-#> ℹ Synchronising files
-#> ℹ Reading files.
-#> For native R and reading and writing of H5AD files, an R <AnnData> object, and conversion to <SingleCellExperiment> or
-#> <Seurat> objects, check out the anndataR package:
-#> ℹ Install it from Bioconductor with `BiocManager::install("anndataR")`
-#> ℹ See more at <https://bioconductor.org/packages/anndataR/>
-#> 
-Reading counts ■■■■                              10% | ETA:  9s
-#> 
-Reading counts ■■■■■■■                           20% | ETA:  7s
-#> 
-Reading counts ■■■■■■■■■■                        30% | ETA:  6s
-#> 
-Reading counts ■■■■■■■■■■■■■                     40% | ETA:  4s
-#> 
-Reading counts ■■■■■■■■■■■■■■■■                  50% | ETA:  4s
-#> 
-Reading counts ■■■■■■■■■■■■■■■■■■■               60% | ETA:  3s
-#> 
-Reading counts ■■■■■■■■■■■■■■■■■■■■■■            70% | ETA:  2s
-#> 
-Reading counts ■■■■■■■■■■■■■■■■■■■■■■■■■         80% | ETA:  1s
-#> 
-Reading counts ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      90% | ETA:  1s
-#> 
-                                                                
-#> ℹ Compiling Experiment.
-#> 
-#> This message is displayed once per session.
-
-single_cell_counts
-#> class: SingleCellExperiment 
-#> dim: 33145 2794 
-#> metadata(0):
-#> assays(1): counts
-#> rownames(33145): ENSG00000243485 ENSG00000237613 ... ENSG00000277475 ENSG00000268674
-#> rowData names(0):
-#> colnames(2794): 73_1 74_1 ... 6_10 7_10
-#> colData names(39): observation_joinid dataset_id ... sex original_cell_
-#> reducedDimNames(0):
-#> mainExpName: NULL
-#> altExpNames(0):
-```
 
 ### Query counts scaled per million
 
@@ -294,19 +237,19 @@ single_cell_cpm <-
 #> ℹ Synchronising files
 #> ℹ Reading files.
 #> 
-Reading cpm ■■■■■■■                           20% | ETA:  5s
+Reading cpm ■■■■■■■                           20% | ETA:  8s
 
-Reading cpm ■■■■■■■■■■                        30% | ETA:  4s
+Reading cpm ■■■■■■■■■■                        30% | ETA:  7s
 
-Reading cpm ■■■■■■■■■■■■■                     40% | ETA:  4s
+Reading cpm ■■■■■■■■■■■■■                     40% | ETA:  6s
 
-Reading cpm ■■■■■■■■■■■■■■■■                  50% | ETA:  3s
+Reading cpm ■■■■■■■■■■■■■■■■                  50% | ETA:  5s
 
-Reading cpm ■■■■■■■■■■■■■■■■■■■               60% | ETA:  3s
+Reading cpm ■■■■■■■■■■■■■■■■■■■               60% | ETA:  4s
 
-Reading cpm ■■■■■■■■■■■■■■■■■■■■■■            70% | ETA:  2s
+Reading cpm ■■■■■■■■■■■■■■■■■■■■■■            70% | ETA:  3s
 
-Reading cpm ■■■■■■■■■■■■■■■■■■■■■■■■■         80% | ETA:  1s
+Reading cpm ■■■■■■■■■■■■■■■■■■■■■■■■■         80% | ETA:  2s
 
 Reading cpm ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      90% | ETA:  1s
 
@@ -314,17 +257,27 @@ Reading cpm ■■■■■■■■■■■■■■■■■■■■■■�
 ℹ Compiling Experiment.
 
 single_cell_cpm
-#> class: SingleCellExperiment 
-#> dim: 33145 2794 
-#> metadata(0):
-#> assays(1): cpm
-#> rownames(33145): ENSG00000243485 ENSG00000237613 ... ENSG00000277475 ENSG00000268674
-#> rowData names(0):
-#> colnames(2794): 1_1 80_1 ... 9_10 10_10
-#> colData names(39): observation_joinid dataset_id ... sex original_cell_
-#> reducedDimNames(0):
-#> mainExpName: NULL
-#> altExpNames(0):
+#> # A SingleCellExperiment-tibble abstraction: 2,794 × 40
+#> # [90mFeatures=33145 | Cells=2794 | Assays=cpm[0m
+#>    .cell observation_joinid dataset_id               sample_id donor_id feature_count age_days nFeature_expressed_i…¹ nCount_RNA empty_droplet
+#>    <chr> <chr>              <chr>                    <chr>     <chr>            <int>    <int>                  <int>      <dbl> <lgl>        
+#>  1 1_1   I8a42<8st4         842c6f5d-4a94-4eef-8510… 184fa234… P65              33145    14600                   3395      11.8  FALSE        
+#>  2 72_1  8wGs7JgUjj         842c6f5d-4a94-4eef-8510… 6b194412… P39              33145    14600                   2548      13.1  FALSE        
+#>  3 75_1  F9G7A+GgjA         842c6f5d-4a94-4eef-8510… db5a69ed… P40              33145    14600                   1291    6358.   FALSE        
+#>  4 80_1  zz-!e5_XAo         842c6f5d-4a94-4eef-8510… 1de3f3ba… P58              33145    14600                   1749    7047.   FALSE        
+#>  5 81_1  -mb&DWckf(         842c6f5d-4a94-4eef-8510… 1de3f3ba… P58              33145    14600                   1993    8181.   FALSE        
+#>  6 73_1  z_=CTOs4{z         842c6f5d-4a94-4eef-8510… 4b5e66fa… P39              33145    14600                   2866      10.3  FALSE        
+#>  7 74_1  fNzorxA`Mf         842c6f5d-4a94-4eef-8510… 4b5e66fa… P39              33145    14600                   1942       7.58 FALSE        
+#>  8 76_1  bTlx!HK=oS         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   1671    6248.   FALSE        
+#>  9 77_1  E4g5+)v;AV         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   2340    7749.   FALSE        
+#> 10 78_1  +q?29B%2nH         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   1714    8590.   FALSE        
+#> # ℹ 2,784 more rows
+#> # ℹ abbreviated name: ¹​nFeature_expressed_in_sample
+#> # ℹ 30 more variables: cell_type_unified_ensemble <chr>, is_immune <lgl>, subsets_Mito_percent <int>, subsets_Ribo_percent <int>,
+#> #   high_mitochondrion <lgl>, high_ribosome <lgl>, alive <lgl>, scDblFinder.class <chr>, file_id_cellNexus_single_cell <chr>,
+#> #   file_id_cellNexus_pseudobulk <chr>, count_upper_bound <dbl>, nfeature_expressed_threshold <dbl>, inversed_inferred_distribution <chr>,
+#> #   inferred_distribution <chr>, cell_annotation_blueprint_singler <chr>, cell_annotation_monaco_singler <chr>,
+#> #   cell_annotation_azimuth_l2 <chr>, ethnicity_flagging_score <dbl>, low_confidence_ethnicity <chr>, .aggregated_cells <int>, …
 ```
 
 ### Query SCT normalised counts
@@ -343,27 +296,29 @@ single_cell_sct <-
 #> ℹ Synchronising files
 #> ℹ Reading files.
 #> 
-Reading sct ■■■■■■■                           20% | ETA:  5s
+Reading sct ■■■■                              10% | ETA: 14s
 
-Reading sct ■■■■■■■■■■                        30% | ETA:  4s
+Reading sct ■■■■■■■                           20% | ETA:  9s
 
-Reading sct ■■■■■■■■■■■■■                     40% | ETA:  4s
+Reading sct ■■■■■■■■■■                        30% | ETA:  7s
 
-                                                             
-! The number of cells in the SingleCellExperiment will be less than the number of cells you have selected from the metadata. Are cell IDs duplicated? Or, do cell IDs correspond to the counts file?
-#> Reading sct ■■■■■■■■■■■■■                     40% | ETA:  4s
-
-Reading sct ■■■■■■■■■■■■■■■■                  50% | ETA:  3s
+Reading sct ■■■■■■■■■■■■■                     40% | ETA:  6s
 
                                                              
 ! The number of cells in the SingleCellExperiment will be less than the number of cells you have selected from the metadata. Are cell IDs duplicated? Or, do cell IDs correspond to the counts file?
-#> Reading sct ■■■■■■■■■■■■■■■■                  50% | ETA:  3s
+#> Reading sct ■■■■■■■■■■■■■                     40% | ETA:  6s
 
-Reading sct ■■■■■■■■■■■■■■■■■■■               60% | ETA:  3s
+Reading sct ■■■■■■■■■■■■■■■■                  50% | ETA:  5s
 
-Reading sct ■■■■■■■■■■■■■■■■■■■■■■            70% | ETA:  2s
+                                                             
+! The number of cells in the SingleCellExperiment will be less than the number of cells you have selected from the metadata. Are cell IDs duplicated? Or, do cell IDs correspond to the counts file?
+#> Reading sct ■■■■■■■■■■■■■■■■                  50% | ETA:  5s
 
-Reading sct ■■■■■■■■■■■■■■■■■■■■■■■■■         80% | ETA:  1s
+Reading sct ■■■■■■■■■■■■■■■■■■■               60% | ETA:  4s
+
+Reading sct ■■■■■■■■■■■■■■■■■■■■■■            70% | ETA:  3s
+
+Reading sct ■■■■■■■■■■■■■■■■■■■■■■■■■         80% | ETA:  2s
 
 Reading sct ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      90% | ETA:  1s
 
@@ -372,17 +327,88 @@ Reading sct ■■■■■■■■■■■■■■■■■■■■■■�
 #> ℹ Compiling Experiment.
 
 single_cell_sct
-#> class: SingleCellExperiment 
-#> dim: 33145 1193 
-#> metadata(0):
-#> assays(1): sct
-#> rownames(33145): ENSG00000243485 ENSG00000237613 ... ENSG00000277475 ENSG00000268674
-#> rowData names(0):
-#> colnames(1193): 80_1 81_1 ... 6_10 7_10
-#> colData names(39): observation_joinid dataset_id ... sex original_cell_
-#> reducedDimNames(0):
-#> mainExpName: NULL
-#> altExpNames(0):
+#> # A SingleCellExperiment-tibble abstraction: 1,193 × 40
+#> # [90mFeatures=33145 | Cells=1193 | Assays=sct[0m
+#>    .cell observation_joinid dataset_id               sample_id donor_id feature_count age_days nFeature_expressed_i…¹ nCount_RNA empty_droplet
+#>    <chr> <chr>              <chr>                    <chr>     <chr>            <int>    <int>                  <int>      <dbl> <lgl>        
+#>  1 76_1  bTlx!HK=oS         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   1671     6248.  FALSE        
+#>  2 77_1  E4g5+)v;AV         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   2340     7749.  FALSE        
+#>  3 78_1  +q?29B%2nH         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   1714     8590.  FALSE        
+#>  4 79_1  zuJ#MBMWy;         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   1506     8041.  FALSE        
+#>  5 1_1   I8a42<8st4         842c6f5d-4a94-4eef-8510… 184fa234… P65              33145    14600                   3395       11.8 FALSE        
+#>  6 72_1  8wGs7JgUjj         842c6f5d-4a94-4eef-8510… 6b194412… P39              33145    14600                   2548       13.1 FALSE        
+#>  7 75_1  F9G7A+GgjA         842c6f5d-4a94-4eef-8510… db5a69ed… P40              33145    14600                   1291     6358.  FALSE        
+#>  8 80_1  zz-!e5_XAo         842c6f5d-4a94-4eef-8510… 1de3f3ba… P58              33145    14600                   1749     7047.  FALSE        
+#>  9 81_1  -mb&DWckf(         842c6f5d-4a94-4eef-8510… 1de3f3ba… P58              33145    14600                   1993     8181.  FALSE        
+#> 10 73_1  z_=CTOs4{z         842c6f5d-4a94-4eef-8510… 4b5e66fa… P39              33145    14600                   2866       10.3 FALSE        
+#> # ℹ 1,183 more rows
+#> # ℹ abbreviated name: ¹​nFeature_expressed_in_sample
+#> # ℹ 30 more variables: cell_type_unified_ensemble <chr>, is_immune <lgl>, subsets_Mito_percent <int>, subsets_Ribo_percent <int>,
+#> #   high_mitochondrion <lgl>, high_ribosome <lgl>, alive <lgl>, scDblFinder.class <chr>, file_id_cellNexus_single_cell <chr>,
+#> #   file_id_cellNexus_pseudobulk <chr>, count_upper_bound <dbl>, nfeature_expressed_threshold <dbl>, inversed_inferred_distribution <chr>,
+#> #   inferred_distribution <chr>, cell_annotation_blueprint_singler <chr>, cell_annotation_monaco_singler <chr>,
+#> #   cell_annotation_azimuth_l2 <chr>, ethnicity_flagging_score <dbl>, low_confidence_ethnicity <chr>, .aggregated_cells <int>, …
+```
+
+### Query Ranked counts
+
+``` r
+single_cell_rank <-
+  metadata |>
+  dplyr::filter(
+    self_reported_ethnicity == "African American" &
+      assay == "10x 3' v3" &
+      tissue == "breast" &
+      cell_type == "T cell"
+  ) |>
+  get_single_cell_experiment(assays = "rank")
+#> ℹ Realising metadata.
+#> ℹ Synchronising files
+#> ℹ Downloading 10 files, totalling 0.03 GB
+#> ℹ Downloading 10 files in parallel...
+#> ℹ Reading files.
+#> 
+Reading rank ■■■■■■■                           20% | ETA:  6s
+
+Reading rank ■■■■■■■■■■                        30% | ETA:  6s
+
+Reading rank ■■■■■■■■■■■■■                     40% | ETA:  5s
+
+Reading rank ■■■■■■■■■■■■■■■■                  50% | ETA:  4s
+
+Reading rank ■■■■■■■■■■■■■■■■■■■               60% | ETA:  4s
+
+Reading rank ■■■■■■■■■■■■■■■■■■■■■■            70% | ETA:  3s
+
+Reading rank ■■■■■■■■■■■■■■■■■■■■■■■■■         80% | ETA:  2s
+
+Reading rank ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      90% | ETA:  1s
+
+                                                              
+ℹ Compiling Experiment.
+
+single_cell_rank
+#> # A SingleCellExperiment-tibble abstraction: 2,794 × 40
+#> # [90mFeatures=33145 | Cells=2794 | Assays=rank[0m
+#>    .cell observation_joinid dataset_id               sample_id donor_id feature_count age_days nFeature_expressed_i…¹ nCount_RNA empty_droplet
+#>    <chr> <chr>              <chr>                    <chr>     <chr>            <int>    <int>                  <int>      <dbl> <lgl>        
+#>  1 80_1  zz-!e5_XAo         842c6f5d-4a94-4eef-8510… 1de3f3ba… P58              33145    14600                   1749     7047.  FALSE        
+#>  2 81_1  -mb&DWckf(         842c6f5d-4a94-4eef-8510… 1de3f3ba… P58              33145    14600                   1993     8181.  FALSE        
+#>  3 76_1  bTlx!HK=oS         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   1671     6248.  FALSE        
+#>  4 77_1  E4g5+)v;AV         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   2340     7749.  FALSE        
+#>  5 78_1  +q?29B%2nH         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   1714     8590.  FALSE        
+#>  6 79_1  zuJ#MBMWy;         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   1506     8041.  FALSE        
+#>  7 1_1   I8a42<8st4         842c6f5d-4a94-4eef-8510… 184fa234… P65              33145    14600                   3395       11.8 FALSE        
+#>  8 72_1  8wGs7JgUjj         842c6f5d-4a94-4eef-8510… 6b194412… P39              33145    14600                   2548       13.1 FALSE        
+#>  9 75_1  F9G7A+GgjA         842c6f5d-4a94-4eef-8510… db5a69ed… P40              33145    14600                   1291     6358.  FALSE        
+#> 10 73_1  z_=CTOs4{z         842c6f5d-4a94-4eef-8510… 4b5e66fa… P39              33145    14600                   2866       10.3 FALSE        
+#> # ℹ 2,784 more rows
+#> # ℹ abbreviated name: ¹​nFeature_expressed_in_sample
+#> # ℹ 30 more variables: cell_type_unified_ensemble <chr>, is_immune <lgl>, subsets_Mito_percent <int>, subsets_Ribo_percent <int>,
+#> #   high_mitochondrion <lgl>, high_ribosome <lgl>, alive <lgl>, scDblFinder.class <chr>, file_id_cellNexus_single_cell <chr>,
+#> #   file_id_cellNexus_pseudobulk <chr>, count_upper_bound <dbl>, nfeature_expressed_threshold <dbl>, inversed_inferred_distribution <chr>,
+#> #   inferred_distribution <chr>, cell_annotation_blueprint_singler <chr>, cell_annotation_monaco_singler <chr>,
+#> #   cell_annotation_azimuth_l2 <chr>, ethnicity_flagging_score <dbl>, low_confidence_ethnicity <chr>, .aggregated_cells <int>, …
 ```
 
 ### Query pseudobulk
@@ -400,35 +426,44 @@ pseudobulk_counts <-
 #> ℹ Synchronising files
 #> ℹ Reading files.
 #> 
-Reading counts ■■■■■                             14% | ETA:  9s
+Reading counts ■■■■■                             14% | ETA: 12s
 
-Reading counts ■■■■■■■■■■                        29% | ETA:  9s
+Reading counts ■■■■■■■■■■                        29% | ETA: 12s
 
-Reading counts ■■■■■■■■■■■■■■                    43% | ETA:  8s
+Reading counts ■■■■■■■■■■■■■■                    43% | ETA: 21s
 
-Reading counts ■■■■■■■■■■■■■■■■■■                57% | ETA:  6s
+Reading counts ■■■■■■■■■■■■■■■■■■                57% | ETA: 14s
 
-Reading counts ■■■■■■■■■■■■■■■■■■■■■■            71% | ETA:  4s
+Reading counts ■■■■■■■■■■■■■■■■■■■■■■            71% | ETA:  9s
 
-Reading counts ■■■■■■■■■■■■■■■■■■■■■■■■■■■       86% | ETA:  2s
+Reading counts ■■■■■■■■■■■■■■■■■■■■■■■■■■■       86% | ETA:  4s
 
                                                                 
 ! cellNexus says: Not all genes completely overlap across the provided objects. Counts are generated by genes intersection.
 #> ℹ Compiling Experiment.
 
 pseudobulk_counts
-#> class: SingleCellExperiment 
-#> dim: 15888 146 
-#> metadata(0):
-#> assays(1): counts
-#> rownames(15888): ENSG00000177757 ENSG00000225880 ... ENSG00000160307 ENSG00000160310
-#> rowData names(0):
-#> colnames(146): 2e8c9911c9bfbffc07288adef93d3cf2___cd14 mono 0d874636bc714a8d0146dfa0cbacadc5___cd14 mono ...
-#>   1c7e90df93b48acabb013c8202830df5___cd14 mono 1c7e90df93b48acabb013c8202830df5___monocytic
-#> colData names(31): sample_id cell_type_unified_ensemble ... sex sample_identifier
-#> reducedDimNames(0):
-#> mainExpName: NULL
-#> altExpNames(0):
+#> # A SingleCellExperiment-tibble abstraction: 146 × 32
+#> # [90mFeatures=15888 | Cells=146 | Assays=counts[0m
+#>    .cell          sample_id cell_type_unified_en…¹ dataset_id donor_id feature_count age_days empty_droplet is_immune high_mitochondrion alive
+#>    <chr>          <chr>     <chr>                  <chr>      <chr>            <int>    <int> <lgl>         <lgl>     <lgl>              <lgl>
+#>  1 2e8c9911c9bfb… 2e8c9911… cd14 mono              0ba16f4b-… HDBR152…         19979       NA FALSE         TRUE      FALSE              TRUE 
+#>  2 0d874636bc714… 0d874636… cd14 mono              1e6a6ef9-… Leader_…         17797    29930 FALSE         TRUE      FALSE              TRUE 
+#>  3 0d874636bc714… 0d874636… cd16 mono              1e6a6ef9-… Leader_…         17797    29930 FALSE         TRUE      FALSE              TRUE 
+#>  4 0d874636bc714… 0d874636… macrophage             1e6a6ef9-… Leader_…         17797    29930 FALSE         TRUE      FALSE              TRUE 
+#>  5 0d874636bc714… 0d874636… monocytic              1e6a6ef9-… Leader_…         17797    29930 FALSE         TRUE      FALSE              TRUE 
+#>  6 0d874636bc714… 0d874636… other                  1e6a6ef9-… Leader_…         17797    29930 FALSE         FALSE     FALSE              TRUE 
+#>  7 f71af64a552d4… f71af64a… cd14 mono              1e6a6ef9-… Leader_…         17797    27010 FALSE         TRUE      FALSE              TRUE 
+#>  8 f71af64a552d4… f71af64a… monocytic              1e6a6ef9-… Leader_…         17797    27010 FALSE         TRUE      FALSE              TRUE 
+#>  9 11721339cb1df… 11721339… monocytic              1e6a6ef9-… Leader_…         17797    26645 FALSE         TRUE      FALSE              TRUE 
+#> 10 11721339cb1df… 11721339… cd14 mono              1e6a6ef9-… Leader_…         17797    26645 FALSE         TRUE      FALSE              TRUE 
+#> # ℹ 136 more rows
+#> # ℹ abbreviated name: ¹​cell_type_unified_ensemble
+#> # ℹ 21 more variables: scDblFinder.class <chr>, file_id_cellNexus_single_cell <chr>, file_id_cellNexus_pseudobulk <chr>,
+#> #   count_upper_bound <dbl>, nfeature_expressed_threshold <dbl>, inversed_inferred_distribution <chr>, inferred_distribution <chr>,
+#> #   cell_annotation_azimuth_l2 <chr>, ethnicity_flagging_score <dbl>, low_confidence_ethnicity <chr>, .aggregated_cells <int>,
+#> #   imputed_ethnicity <chr>, max_lt_10.min_lt_0.rounding_error <chr>, atlas_id <chr>, tissue <chr>, self_reported_ethnicity <chr>,
+#> #   cell_type <chr>, assay <chr>, disease <chr>, sex <chr>, sample_identifier <chr>
 ```
 
 ## Download cell communication metadata
@@ -455,17 +490,16 @@ case.
 ``` r
 get_cell_communication_strength(cloud_metadata = get_metadata_url("cellNexus_lr_signaling_pathway_strength_DEMO.parquet"))
 #> # Source:   SQL [?? x 16]
-#> # Database: DuckDB 1.4.3 [unknown@Linux 5.14.0-570.123.1.el9_6.x86_64:R 4.5.3/:memory:]
-#>   source    target ligand receptor   lr_prob lr_pval interaction_name   interaction_name_2 pathway_name annotation evidence
-#>   <chr>     <chr>  <chr>  <chr>        <dbl>   <dbl> <chr>              <chr>              <chr>        <chr>      <chr>   
-#> 1 b         b      TGFB1  TGFbR1_R2 0.000116    1    TGFB1_TGFBR1_TGFB… TGFB1 - (TGFBR1+T… TGFb         Secreted … KEGG: h…
-#> 2 b memory  b      TGFB1  TGFbR1_R2 0.000865    1    TGFB1_TGFBR1_TGFB… TGFB1 - (TGFBR1+T… TGFb         Secreted … KEGG: h…
-#> 3 b naive   b      TGFB1  TGFbR1_R2 0.000696    0.99 TGFB1_TGFBR1_TGFB… TGFB1 - (TGFBR1+T… TGFb         Secreted … KEGG: h…
-#> 4 cd14 mono b      TGFB1  TGFbR1_R2 0.00240     0.81 TGFB1_TGFBR1_TGFB… TGFB1 - (TGFBR1+T… TGFb         Secreted … KEGG: h…
-#> 5 cd4 naive b      TGFB1  TGFbR1_R2 0.000957    1    TGFB1_TGFBR1_TGFB… TGFB1 - (TGFBR1+T… TGFb         Secreted … KEGG: h…
-#> 6 cd4 tem   b      TGFB1  TGFbR1_R2 0.00242     0.76 TGFB1_TGFBR1_TGFB… TGFB1 - (TGFBR1+T… TGFb         Secreted … KEGG: h…
-#> # ℹ 5 more variables: pathway_prob <dbl>, pathway_pval <dbl>, sample_id <chr>, interaction_count <dbl>,
-#> #   interaction_weight <dbl>
+#> # Database: DuckDB 1.4.3 [unknown@Linux 5.14.0-570.159.1.el9_6.x86_64:R 4.5.3/:memory:]
+#>   source target ligand receptor lr_prob lr_pval interaction_name interaction_name_2 pathway_name annotation evidence pathway_prob pathway_pval
+#>   <chr>  <chr>  <chr>  <chr>      <dbl>   <dbl> <chr>            <chr>              <chr>        <chr>      <chr>           <dbl>        <dbl>
+#> 1 b      b      TGFB1  TGFbR1_… 1.16e-4    1    TGFB1_TGFBR1_TG… TGFB1 - (TGFBR1+T… TGFb         Secreted … KEGG: h…     0.000420        1    
+#> 2 b mem… b      TGFB1  TGFbR1_… 8.65e-4    1    TGFB1_TGFBR1_TG… TGFB1 - (TGFBR1+T… TGFb         Secreted … KEGG: h…     0.00185         1    
+#> 3 b nai… b      TGFB1  TGFbR1_… 6.96e-4    0.99 TGFB1_TGFBR1_TG… TGFB1 - (TGFBR1+T… TGFb         Secreted … KEGG: h…     0.00146         0.994
+#> 4 cd14 … b      TGFB1  TGFbR1_… 2.40e-3    0.81 TGFB1_TGFBR1_TG… TGFB1 - (TGFBR1+T… TGFb         Secreted … KEGG: h…     0.00472         0.924
+#> 5 cd4 n… b      TGFB1  TGFbR1_… 9.57e-4    1    TGFB1_TGFBR1_TG… TGFB1 - (TGFBR1+T… TGFb         Secreted … KEGG: h…     0.00201         0.998
+#> 6 cd4 t… b      TGFB1  TGFbR1_… 2.42e-3    0.76 TGFB1_TGFBR1_TG… TGFB1 - (TGFBR1+T… TGFb         Secreted … KEGG: h…     0.00467         0.797
+#> # ℹ 3 more variables: sample_id <chr>, interaction_count <dbl>, interaction_weight <dbl>
 ```
 
 ### Extract only a subset of genes
@@ -488,19 +522,19 @@ single_cell_cpm <-
 #> ℹ Synchronising files
 #> ℹ Reading files.
 #> 
-Reading cpm ■■■■■■■                           20% | ETA:  9s
+Reading cpm ■■■■■■■                           20% | ETA:  7s
 
-Reading cpm ■■■■■■■■■■                        30% | ETA:  7s
+Reading cpm ■■■■■■■■■■                        30% | ETA:  9s
 
-Reading cpm ■■■■■■■■■■■■■                     40% | ETA:  5s
+Reading cpm ■■■■■■■■■■■■■                     40% | ETA:  7s
 
-Reading cpm ■■■■■■■■■■■■■■■■                  50% | ETA:  4s
+Reading cpm ■■■■■■■■■■■■■■■■                  50% | ETA:  7s
 
-Reading cpm ■■■■■■■■■■■■■■■■■■■               60% | ETA:  3s
+Reading cpm ■■■■■■■■■■■■■■■■■■■               60% | ETA:  5s
 
-Reading cpm ■■■■■■■■■■■■■■■■■■■■■■            70% | ETA:  2s
+Reading cpm ■■■■■■■■■■■■■■■■■■■■■■            70% | ETA:  4s
 
-Reading cpm ■■■■■■■■■■■■■■■■■■■■■■■■■         80% | ETA:  2s
+Reading cpm ■■■■■■■■■■■■■■■■■■■■■■■■■         80% | ETA:  3s
 
 Reading cpm ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      90% | ETA:  1s
 
@@ -508,17 +542,27 @@ Reading cpm ■■■■■■■■■■■■■■■■■■■■■■�
 ℹ Compiling Experiment.
 
 single_cell_cpm
-#> class: SingleCellExperiment 
-#> dim: 1 2794 
-#> metadata(0):
-#> assays(1): cpm
-#> rownames(1): ENSG00000134644
-#> rowData names(0):
-#> colnames(2794): 76_1 77_1 ... 7_10 12_10
-#> colData names(39): observation_joinid dataset_id ... sex original_cell_
-#> reducedDimNames(0):
-#> mainExpName: NULL
-#> altExpNames(0):
+#> # A SingleCellExperiment-tibble abstraction: 2,794 × 40
+#> # [90mFeatures=1 | Cells=2794 | Assays=cpm[0m
+#>    .cell observation_joinid dataset_id               sample_id donor_id feature_count age_days nFeature_expressed_i…¹ nCount_RNA empty_droplet
+#>    <chr> <chr>              <chr>                    <chr>     <chr>            <int>    <int>                  <int>      <dbl> <lgl>        
+#>  1 72_1  8wGs7JgUjj         842c6f5d-4a94-4eef-8510… 6b194412… P39              33145    14600                   2548      13.1  FALSE        
+#>  2 75_1  F9G7A+GgjA         842c6f5d-4a94-4eef-8510… db5a69ed… P40              33145    14600                   1291    6358.   FALSE        
+#>  3 73_1  z_=CTOs4{z         842c6f5d-4a94-4eef-8510… 4b5e66fa… P39              33145    14600                   2866      10.3  FALSE        
+#>  4 74_1  fNzorxA`Mf         842c6f5d-4a94-4eef-8510… 4b5e66fa… P39              33145    14600                   1942       7.58 FALSE        
+#>  5 80_1  zz-!e5_XAo         842c6f5d-4a94-4eef-8510… 1de3f3ba… P58              33145    14600                   1749    7047.   FALSE        
+#>  6 81_1  -mb&DWckf(         842c6f5d-4a94-4eef-8510… 1de3f3ba… P58              33145    14600                   1993    8181.   FALSE        
+#>  7 76_1  bTlx!HK=oS         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   1671    6248.   FALSE        
+#>  8 77_1  E4g5+)v;AV         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   2340    7749.   FALSE        
+#>  9 78_1  +q?29B%2nH         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   1714    8590.   FALSE        
+#> 10 79_1  zuJ#MBMWy;         842c6f5d-4a94-4eef-8510… 52ab9222… P58              33145    14600                   1506    8041.   FALSE        
+#> # ℹ 2,784 more rows
+#> # ℹ abbreviated name: ¹​nFeature_expressed_in_sample
+#> # ℹ 30 more variables: cell_type_unified_ensemble <chr>, is_immune <lgl>, subsets_Mito_percent <int>, subsets_Ribo_percent <int>,
+#> #   high_mitochondrion <lgl>, high_ribosome <lgl>, alive <lgl>, scDblFinder.class <chr>, file_id_cellNexus_single_cell <chr>,
+#> #   file_id_cellNexus_pseudobulk <chr>, count_upper_bound <dbl>, nfeature_expressed_threshold <dbl>, inversed_inferred_distribution <chr>,
+#> #   inferred_distribution <chr>, cell_annotation_blueprint_singler <chr>, cell_annotation_monaco_singler <chr>,
+#> #   cell_annotation_azimuth_l2 <chr>, ethnicity_flagging_score <dbl>, low_confidence_ethnicity <chr>, .aggregated_cells <int>, …
 ```
 
 ### Extract the counts as a Seurat object
@@ -528,7 +572,7 @@ time and occupy a lot of memory depending on how many cells you are
 requesting.
 
 ``` r
-seurat_counts <-
+seurat_cpm <-
   metadata |>
   dplyr::filter(
     self_reported_ethnicity == "African American" &
@@ -536,34 +580,34 @@ seurat_counts <-
       tissue == "breast" &
       cell_type == "T cell"
   ) |>
-  get_seurat()
+  get_seurat(assays = "cpm")
 #> ℹ Realising metadata.
 #> ℹ Synchronising files
 #> ℹ Reading files.
 #> 
-Reading counts ■■■■■■■                           20% | ETA:  5s
+Reading cpm ■■■■■■■                           20% | ETA:  7s
 
-Reading counts ■■■■■■■■■■                        30% | ETA:  4s
+Reading cpm ■■■■■■■■■■                        30% | ETA:  8s
 
-Reading counts ■■■■■■■■■■■■■                     40% | ETA:  4s
+Reading cpm ■■■■■■■■■■■■■                     40% | ETA:  6s
 
-Reading counts ■■■■■■■■■■■■■■■■                  50% | ETA:  3s
+Reading cpm ■■■■■■■■■■■■■■■■                  50% | ETA:  6s
 
-Reading counts ■■■■■■■■■■■■■■■■■■■               60% | ETA:  2s
+Reading cpm ■■■■■■■■■■■■■■■■■■■               60% | ETA:  4s
 
-Reading counts ■■■■■■■■■■■■■■■■■■■■■■            70% | ETA:  2s
+Reading cpm ■■■■■■■■■■■■■■■■■■■■■■            70% | ETA:  3s
 
-Reading counts ■■■■■■■■■■■■■■■■■■■■■■■■■         80% | ETA:  1s
+Reading cpm ■■■■■■■■■■■■■■■■■■■■■■■■■         80% | ETA:  2s
 
-Reading counts ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      90% | ETA:  1s
+Reading cpm ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      90% | ETA:  1s
 
-                                                                
+                                                             
 ℹ Compiling Experiment.
 
-seurat_counts
+seurat_cpm
 #> An object of class Seurat 
 #> 33145 features across 2794 samples within 1 assay 
-#> Active assay: counts (33145 features, 0 variable features)
+#> Active assay: cpm (33145 features, 0 variable features)
 #>  2 layers present: counts, data
 ```
 
@@ -594,8 +638,8 @@ be slow. In addition, an `.rds` saved in this way is not portable: you
 will not be able to share it with other users.
 
 ``` r
-single_cell_counts |>
-  saveRDS("single_cell_counts.rds")
+single_cell_cpm |>
+  saveRDS("single_cell_cpm.rds")
 ```
 
 ### Saving as HDF5 (slow saving, fast reading)
@@ -614,9 +658,9 @@ the saving process is going to be slow for large objects.
 # ! IMPORTANT if you save 200K+ cells
 HDF5Array::setAutoBlockSize(size = 1e+09)
 
-single_cell_counts |>
+single_cell_cpm |>
   HDF5Array::saveHDF5SummarizedExperiment(
-    "single_cell_counts",
+    "single_cell_cpm",
     replace = TRUE,
     as.sparse = TRUE,
     verbose = TRUE
@@ -634,8 +678,8 @@ However this `.h5ad` saving strategy has a bottleneck of handling
 columns with only NA values of a `SingleCellExperiment` metadata.
 
 ``` r
-single_cell_counts |>
-  anndataR::write_h5ad("single_cell_counts.h5ad",
+single_cell_cpm |>
+  anndataR::write_h5ad("single_cell_cpm.h5ad",
     compression = "gzip",
     verbose = TRUE
   )
@@ -740,9 +784,20 @@ columns in the metadata. See metadata structure in cellNexus::pbmc3k_sce
 ``` r
 # Set up local cache and paths
 local_cache <- tempdir()
-layer <- "counts"
+layer <- "cpm"
 meta_path <- file.path(local_cache, "pbmc3k_metadata.parquet")
 data(pbmc3k_sce)
+
+# pbmc3k_sce stores a counts assay. Convert it to CPM so the file written
+# into the cpm directory contains a cpm assay.
+counts_mat <- SummarizedExperiment::assay(pbmc3k_sce, "counts")
+cpm_mat <- sweep(
+  as.matrix(counts_mat),
+  2,
+  Matrix::colSums(counts_mat) / 1e6,
+  "/"
+)
+pbmc3k_cpm <- SingleCellExperiment::SingleCellExperiment(assays = list(cpm = cpm_mat))
 
 # Extract and prepare metadata
 pbmc3k_metadata <- pbmc3k_sce |>
@@ -771,8 +826,8 @@ pbmc3k_sce |>
   purrr::pluck("data") |>
   arrow::write_parquet(meta_path)
 
-# Save SCE object
-pbmc3k_sce |>
+# Save the CPM object
+pbmc3k_cpm |>
   anndataR::write_h5ad(sce_path, compression = "gzip", mode = "w")
 ```
 
@@ -789,29 +844,26 @@ get_metadata(
   # For illustration purpose, only filter a selected cloud metadata and the saved metadata
   dplyr::filter(file_id_cellNexus_single_cell %in% c(file_id_from_cloud, file_id_local)) |>
   dplyr::select(cell_id, sample_id, dataset_id, cell_type_unified_ensemble, atlas_id, file_id_cellNexus_single_cell) |>
-  get_single_cell_experiment(cache_directory = local_cache)
-#> ℹ Downloading 1 file, totalling 0 GB
-#> ℹ Downloading https://object-store.rc.nectar.org.au/v1/AUTH_06d6e008e3e642da99d806ba3ea629c5/cellNexus-metadata/sample_hca2024_v2.4.0.parquet to /vast/scratch/users/shen.m/tmp/RtmpUOaoJG/sample_hca2024_v2.4.0.parquet
+  get_single_cell_experiment(cache_directory = local_cache, assays = "cpm")
 #> ℹ Realising metadata.
 #> ℹ Synchronising files
 #> ℹ Reading files.
 #> ℹ Compiling Experiment.
 #> # A SingleCellExperiment-tibble abstraction: 500 × 7
-#> # [90mFeatures=13132 | Cells=500 | Assays=counts[0m
-#>    .cell            sample_id dataset_id cell_type_unified_ensemble atlas_id          file_id_cellNexus_si…¹ original_cell_
-#>    <chr>            <chr>     <chr>      <chr>                      <chr>             <chr>                  <chr>         
-#>  1 AAACATACAACCAC_1 pbmc3k    pbmc3k     Memory CD4 T               cellxgene/03-10-… 67e196a3c4e145151fc9e… AAACATACAACCAC
-#>  2 AAACATTGAGCTAC_1 pbmc3k    pbmc3k     B                          cellxgene/03-10-… 67e196a3c4e145151fc9e… AAACATTGAGCTAC
-#>  3 AAACATTGATCAGC_1 pbmc3k    pbmc3k     Memory CD4 T               cellxgene/03-10-… 67e196a3c4e145151fc9e… AAACATTGATCAGC
-#>  4 AAACCGTGCTTCCG_1 pbmc3k    pbmc3k     CD14+ Mono                 cellxgene/03-10-… 67e196a3c4e145151fc9e… AAACCGTGCTTCCG
-#>  5 AAACCGTGTATGCG_1 pbmc3k    pbmc3k     NK                         cellxgene/03-10-… 67e196a3c4e145151fc9e… AAACCGTGTATGCG
-#>  6 AAACGCACTGGTAC_1 pbmc3k    pbmc3k     Memory CD4 T               cellxgene/03-10-… 67e196a3c4e145151fc9e… AAACGCACTGGTAC
-#>  7 AAACGCTGACCAGT_1 pbmc3k    pbmc3k     CD8 T                      cellxgene/03-10-… 67e196a3c4e145151fc9e… AAACGCTGACCAGT
-#>  8 AAACGCTGGTTCTT_1 pbmc3k    pbmc3k     CD8 T                      cellxgene/03-10-… 67e196a3c4e145151fc9e… AAACGCTGGTTCTT
-#>  9 AAACGCTGTAGCCA_1 pbmc3k    pbmc3k     Naive CD4 T                cellxgene/03-10-… 67e196a3c4e145151fc9e… AAACGCTGTAGCCA
-#> 10 AAACGCTGTTTCTG_1 pbmc3k    pbmc3k     FCGR3A+ Mono               cellxgene/03-10-… 67e196a3c4e145151fc9e… AAACGCTGTTTCTG
+#> # [90mFeatures=13132 | Cells=500 | Assays=cpm[0m
+#>    .cell sample_id dataset_id cell_type_unified_ensemble atlas_id             file_id_cellNexus_single_cell         original_cell_
+#>    <chr> <chr>     <chr>      <chr>                      <chr>                <chr>                                 <chr>         
+#>  1 1_1   pbmc3k    pbmc3k     Memory CD4 T               cellxgene/03-10-2025 67e196a3c4e145151fc9e06c200e2f7f.h5ad 1             
+#>  2 2_1   pbmc3k    pbmc3k     B                          cellxgene/03-10-2025 67e196a3c4e145151fc9e06c200e2f7f.h5ad 2             
+#>  3 3_1   pbmc3k    pbmc3k     Memory CD4 T               cellxgene/03-10-2025 67e196a3c4e145151fc9e06c200e2f7f.h5ad 3             
+#>  4 4_1   pbmc3k    pbmc3k     CD14+ Mono                 cellxgene/03-10-2025 67e196a3c4e145151fc9e06c200e2f7f.h5ad 4             
+#>  5 5_1   pbmc3k    pbmc3k     NK                         cellxgene/03-10-2025 67e196a3c4e145151fc9e06c200e2f7f.h5ad 5             
+#>  6 6_1   pbmc3k    pbmc3k     Memory CD4 T               cellxgene/03-10-2025 67e196a3c4e145151fc9e06c200e2f7f.h5ad 6             
+#>  7 7_1   pbmc3k    pbmc3k     CD8 T                      cellxgene/03-10-2025 67e196a3c4e145151fc9e06c200e2f7f.h5ad 7             
+#>  8 8_1   pbmc3k    pbmc3k     CD8 T                      cellxgene/03-10-2025 67e196a3c4e145151fc9e06c200e2f7f.h5ad 8             
+#>  9 9_1   pbmc3k    pbmc3k     Naive CD4 T                cellxgene/03-10-2025 67e196a3c4e145151fc9e06c200e2f7f.h5ad 9             
+#> 10 10_1  pbmc3k    pbmc3k     FCGR3A+ Mono               cellxgene/03-10-2025 67e196a3c4e145151fc9e06c200e2f7f.h5ad 10            
 #> # ℹ 490 more rows
-#> # ℹ abbreviated name: ¹​file_id_cellNexus_single_cell
 ```
 
 # Cell metadata
@@ -835,22 +887,24 @@ For example, to explore CELLxGENE dataset-level annotations.
 ``` r
 cellNexus:::get_cellxgene_metadata("dataset") |>
   dplyr::select(dplyr::where(~ !is.list(.x)))
-#> # A tibble: 2,100 × 17
-#>    dataset_id             dataset_version_id collection_id cell_count citation default_embedding explorer_url feature_count
-#>    <chr>                  <chr>              <chr>              <int> <chr>    <chr>             <chr>                <int>
-#>  1 6cda3b13-7257-45b9-ac… 9349c6fb-758d-483… db468083-041…      59605 Publica… X_tsne            https://cel…         32383
-#>  2 42b6a476-c51d-4f8b-b6… a4a32eaa-9828-417… db468083-041…      11243 Publica… X_tsne            https://cel…         32383
-#>  3 ebc2e1ff-c8f9-466a-ac… 687c09ff-731a-4e3… 8f126edf-540…     836148 Publica… <NA>              https://cel…         36306
-#>  4 60a29d0b-1a37-4447-ac… b6da1a8e-2d81-42e… 4cbb929b-b03…      97125 Publica… X_umap            https://cel…         36030
-#>  5 09b518f9-da64-44cc-ae… a14c154d-b867-486… 4cbb929b-b03…      37717 Publica… X_umap_Spectral_… https://cel…         35475
-#>  6 3de0ad6d-4378-4f62-b3… b1ba366b-d63b-4fd… 625f6bf4-2f3…      46500 Publica… <NA>              https://cel…         25799
-#>  7 30cd5311-6c09-46c9-94… 73024e1c-c5e4-48d… ed9185e3-5b8…     125117 Publica… <NA>              https://cel…         30000
-#>  8 21d3e683-80a4-4d9b-bc… e6ef9f09-bf7f-49b… ed9185e3-5b8…     246964 Publica… <NA>              https://cel…         30000
-#>  9 3f32121d-126b-4e8d-9f… cece25a7-9d37-475… 7651ac1a-f94…      36359 Publica… X_umap            https://cel…         32383
-#> 10 3a8aec06-3309-4d37-b7… 281bf7bb-c74a-4da… c2879de0-aff…      26499 Dataset… <NA>              https://cel…         27986
-#> # ℹ 2,090 more rows
-#> # ℹ 9 more variables: mean_genes_per_cell <dbl>, primary_cell_count <int>, raw_data_location <chr>, schema_version <chr>,
-#> #   title <chr>, tombstone <lgl>, x_approximate_distribution <chr>, published_at <date>, revised_at <date>
+#> # A tibble: 2,311 × 20
+#>    dataset_id         dataset_version_id collection_id cell_count citation default_embedding explorer_url feature_count genetic_perturbation…¹
+#>    <chr>              <chr>              <chr>              <int> <chr>    <chr>             <chr>                <int> <lgl>                 
+#>  1 ed419b4e-db9b-40f… c8da6eeb-84d7-437… af893e86-8e9…      18011 Publica… X_umap            https://cel…         30172 NA                    
+#>  2 aad97cb5-f375-45e… 9db639c3-5c9c-4b8… af893e86-8e9…      11617 Publica… X_umap            https://cel…         30172 NA                    
+#>  3 8f10185b-e0b3-46a… 45e411d4-c103-4c2… af893e86-8e9…      53040 Publica… X_umap            https://cel…         30172 NA                    
+#>  4 359f7af4-87d4-411… e3c7aa91-5edd-416… af893e86-8e9…      56507 Publica… X_umap            https://cel…         30172 NA                    
+#>  5 11ef37ee-2173-458… 5903aa1b-c323-4ae… af893e86-8e9…       7348 Publica… X_umap            https://cel…         30172 NA                    
+#>  6 0129dbd9-a7d3-4f6… 7f2413c4-38c2-455… af893e86-8e9…     244474 Publica… X_umap            https://cel…         30172 NA                    
+#>  7 00e5dedd-b9b7-43b… 3d0dcefd-cdf2-4b1… af893e86-8e9…      21422 Publica… X_umap            https://cel…         30172 NA                    
+#>  8 d68a8b48-abf0-4bd… 83bbeaaf-f5e0-42a… 3a5dbf8a-9b3…     271381 Dataset… X_umap            https://cel…         35477 NA                    
+#>  9 e88a8e7c-0586-469… 02e1d36f-3019-49c… 16876983-d45…    4502568 Publica… <NA>              https://cel…         25183 NA                    
+#> 10 5fa72b3e-999e-456… 5451683b-f184-4bd… 16876983-d45…    4300000 Publica… <NA>              https://cel…         25183 NA                    
+#> # ℹ 2,301 more rows
+#> # ℹ abbreviated name: ¹​genetic_perturbation_strategy
+#> # ℹ 11 more variables: is_pre_analysis <lgl>, mean_genes_per_cell <dbl>, perturbation_types <chr>, primary_cell_count <int>,
+#> #   raw_data_location <chr>, schema_version <chr>, title <chr>, tombstone <lgl>, x_approximate_distribution <chr>, published_at <date>,
+#> #   revised_at <date>
 ```
 
 # RNA abundance
@@ -890,80 +944,73 @@ sessionInfo()
 #> LAPACK: /stornext/System/data/software/rhel/9/base/tools/R/4.5.3/lib64/R/lib/libRlapack.so;  LAPACK version 3.12.1
 #> 
 #> locale:
-#>  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C               LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
-#>  [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8    LC_PAPER=en_US.UTF-8       LC_NAME=C                 
-#>  [9] LC_ADDRESS=C               LC_TELEPHONE=C             LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+#>  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C               LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8     LC_MONETARY=en_US.UTF-8   
+#>  [6] LC_MESSAGES=en_US.UTF-8    LC_PAPER=en_US.UTF-8       LC_NAME=C                  LC_ADDRESS=C               LC_TELEPHONE=C            
+#> [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
 #> 
 #> time zone: Australia/Melbourne
 #> tzcode source: system (glibc)
 #> 
 #> attached base packages:
-#> [1] stats     graphics  grDevices utils     datasets  methods   base     
+#> [1] stats4    stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] RcppSpdlog_0.0.28 ggplot2_4.0.2     dplyr_1.2.1       cellNexus_0.99.34
+#>  [1] BiocStyle_2.38.0            RcppSpdlog_0.0.28           ggplot2_4.0.2               cellNexus_0.99.38          
+#>  [5] tibble_3.3.1                SummarizedExperiment_1.40.0 Biobase_2.70.0              GenomicRanges_1.62.1       
+#>  [9] Seqinfo_1.0.0               IRanges_2.44.0              S4Vectors_0.48.1            BiocGenerics_0.56.0        
+#> [13] generics_0.1.4              MatrixGenerics_1.22.0       matrixStats_1.5.0           shiny_1.13.0               
+#> [17] anndataR_1.3.1              testthat_3.3.2              dplyr_1.2.1                
 #> 
 #> loaded via a namespace (and not attached):
-#>   [1] fs_2.0.1                        matrixStats_1.5.0               spatstat.sparse_3.1-0          
-#>   [4] fontawesome_0.5.3               httr_1.4.8                      RColorBrewer_1.1-3             
-#>   [7] tools_4.5.3                     sctransform_0.4.3               backports_1.5.1                
-#>  [10] utf8_1.2.6                      R6_2.6.1                        DT_0.34.0                      
-#>  [13] HDF5Array_1.38.0                lazyeval_0.2.3                  uwot_0.2.4                     
-#>  [16] rhdf5filters_1.22.0             withr_3.0.2                     sp_2.2-1                       
-#>  [19] gridExtra_2.3                   nanoarrow_0.8.0                 progressr_0.19.0               
-#>  [22] cli_3.6.6                       Biobase_2.70.0                  spatstat.explore_3.8-0         
-#>  [25] fastDummies_1.7.5               sass_0.4.10                     Seurat_5.5.0.9002              
-#>  [28] arrow_23.0.1.2                  S7_0.2.1-1                      spatstat.data_3.1-9            
-#>  [31] ggridges_0.5.7                  pbapply_1.7-4                   commonmark_2.0.0               
-#>  [34] parallelly_1.46.1               rstudioapi_0.18.0               generics_0.1.4                 
-#>  [37] ica_1.0-3                       spatstat.random_3.4-5           Matrix_1.7-4                   
-#>  [40] fansi_1.0.7                     S4Vectors_0.49.1-1              rclipboard_0.2.1               
-#>  [43] abind_1.4-8                     lifecycle_1.0.5                 yaml_2.3.12                    
-#>  [46] SummarizedExperiment_1.40.0     rhdf5_2.54.1                    SparseArray_1.10.10            
-#>  [49] Rtsne_0.17                      grid_4.5.3                      blob_1.3.0                     
-#>  [52] promises_1.5.0                  dir.expiry_1.18.0               miniUI_0.1.2                   
-#>  [55] lattice_0.22-9                  cowplot_1.2.0                   pillar_1.11.1                  
-#>  [58] knitr_1.51                      GenomicRanges_1.62.1            future.apply_1.20.2            
-#>  [61] codetools_0.2-20                glue_1.8.0                      spatstat.univar_3.1-7          
-#>  [64] tiledb_0.33.1                   data.table_1.18.2.1             tidySingleCellExperiment_1.20.1
-#>  [67] vctrs_0.7.3                     png_0.1-9                       spam_2.11-3                    
-#>  [70] gtable_0.3.6                    aws.s3_0.3.22                   assertthat_0.2.1               
-#>  [73] cachem_1.1.0                    xfun_0.57                       S4Arrays_1.10.1                
-#>  [76] mime_0.13                       Seqinfo_1.0.0                   survival_3.8-6                 
-#>  [79] SingleCellExperiment_1.32.0     ellipsis_0.3.3                  fitdistrplus_1.2-6             
-#>  [82] ROCR_1.0-12                     nlme_3.1-168                    tiledbsoma_2.1.2               
-#>  [85] RcppCCTZ_0.2.14                 bit64_4.6.0-1                   filelock_1.0.3                 
-#>  [88] RcppAnnoy_0.0.23                GenomeInfoDb_1.46.2             rprojroot_2.1.1                
-#>  [91] bslib_0.10.0                    irlba_2.3.7                     KernSmooth_2.23-26             
-#>  [94] otel_0.2.0                      BiocGenerics_0.56.0             DBI_1.3.0                      
-#>  [97] zellkonverter_1.20.1            duckdb_1.4.3                    tidyselect_1.2.1               
-#> [100] processx_3.8.7                  cellxgene.census_1.16.1         bit_4.6.0                      
-#> [103] compiler_4.5.3                  curl_7.0.0                      rjsoncons_1.3.2                
-#> [106] h5mread_1.2.1                   xml2_1.5.2                      nanotime_0.3.13                
-#> [109] DelayedArray_0.36.1             plotly_4.12.0                   bookdown_0.46                  
-#> [112] checkmate_2.3.4                 scales_1.4.0                    lmtest_0.9-40                  
-#> [115] callr_3.7.6                     spdl_0.0.5                      stringr_1.6.0                  
-#> [118] anndataR_1.3.1                  digest_0.6.39                   goftest_1.2-3                  
-#> [121] spatstat.utils_3.2-2            rmarkdown_2.31                  basilisk_1.22.0                
-#> [124] XVector_0.50.0                  htmltools_0.5.9                 pkgconfig_2.0.3                
-#> [127] base64enc_0.1-6                 MatrixGenerics_1.22.0           dbplyr_2.5.2                   
-#> [130] fastmap_1.2.0                   rlang_1.2.0                     htmlwidgets_1.6.4              
-#> [133] UCSC.utils_1.6.1                shiny_1.13.0                    farver_2.1.2                   
-#> [136] jquerylib_0.1.4                 zoo_1.8-15                      jsonlite_2.0.0                 
-#> [139] magrittr_2.0.5                  dotCall64_1.2                   patchwork_1.3.2                
-#> [142] Rhdf5lib_1.32.0                 Rcpp_1.1.1-1                    reticulate_1.46.0              
-#> [145] stringi_1.8.7                   brio_1.1.5                      MASS_7.3-65                    
-#> [148] plyr_1.8.9                      parallel_4.5.3                  listenv_0.10.1                 
-#> [151] ggrepel_0.9.8                   forcats_1.0.1                   deldir_2.0-4                   
-#> [154] splines_4.5.3                   tensor_1.5.1                    ps_1.9.2                       
-#> [157] cellxgenedp_1.14.0              igraph_2.2.3                    spatstat.geom_3.7-3            
-#> [160] RcppHNSW_0.6.0                  reshape2_1.4.5                  stats4_4.5.3                   
-#> [163] evaluate_1.0.5                  ttservice_0.5.3                 SeuratObject_5.4.0             
-#> [166] BiocManager_1.30.27             httpuv_1.6.17                   RANN_2.6.2                     
-#> [169] tidyr_1.3.2                     purrr_1.2.2                     polyclip_1.10-7                
-#> [172] future_1.70.0                   scattermore_1.2                 xtable_1.8-8                   
-#> [175] RSpectra_0.16-2                 later_1.4.8                     viridisLite_0.4.3              
-#> [178] tibble_3.3.1                    memoise_2.0.1                   aws.signature_0.6.0            
-#> [181] IRanges_2.44.0                  cluster_2.1.8.2                 shinyWidgets_0.9.1             
-#> [184] globals_0.19.1                  BiocStyle_2.38.0
+#>   [1] bitops_1.0-9                    fs_2.0.1                        spatstat.sparse_3.1-0           xopen_1.0.1                    
+#>   [5] fontawesome_0.5.3               devtools_2.5.0                  httr_1.4.8                      RColorBrewer_1.1-3             
+#>   [9] tools_4.5.3                     sctransform_0.4.3               backports_1.5.1                 DT_0.34.0                      
+#>  [13] utf8_1.2.6                      R6_2.6.1                        HDF5Array_1.38.0                lazyeval_0.2.3                 
+#>  [17] uwot_0.2.4                      rhdf5filters_1.22.0             withr_3.0.2                     sp_2.2-1                       
+#>  [21] prettyunits_1.2.0               gridExtra_2.3                   nanoarrow_0.8.0                 progressr_0.19.0               
+#>  [25] cli_3.6.6                       spatstat.explore_3.8-0          fastDummies_1.7.5               sass_0.4.10                    
+#>  [29] Seurat_5.5.0.9002               arrow_23.0.1.2                  S7_0.2.1-1                      spatstat.data_3.1-9            
+#>  [33] ggridges_0.5.7                  pbapply_1.7-4                   askpass_1.2.1                   commonmark_2.0.0               
+#>  [37] stringdist_0.9.17               parallelly_1.46.1               sessioninfo_1.2.3               RSQLite_2.4.6                  
+#>  [41] rstudioapi_0.18.0               ica_1.0-3                       spatstat.random_3.4-5           Matrix_1.7-4                   
+#>  [45] fansi_1.0.7                     waldo_0.6.2                     rclipboard_0.2.1                abind_1.4-8                    
+#>  [49] lifecycle_1.0.5                 yaml_2.3.12                     BiocFileCache_3.0.0             biocViews_1.78.2               
+#>  [53] rhdf5_2.54.1                    SparseArray_1.10.10             Rtsne_0.17                      grid_4.5.3                     
+#>  [57] blob_1.3.0                      promises_1.5.0                  dir.expiry_1.18.0               miniUI_0.1.2                   
+#>  [61] lattice_0.22-9                  cowplot_1.2.0                   sys_3.4.3                       pillar_1.11.1                  
+#>  [65] knitr_1.51                      future.apply_1.20.2             codetools_0.2-20                glue_1.8.0                     
+#>  [69] tiledb_0.33.1                   spatstat.univar_3.1-7           data.table_1.18.2.1             tidySingleCellExperiment_1.20.1
+#>  [73] vctrs_0.7.3                     png_0.1-9                       spam_2.11-3                     aws.s3_0.3.22                  
+#>  [77] rcmdcheck_1.4.0                 gtable_0.3.6                    assertthat_0.2.1                cachem_1.1.0                   
+#>  [81] xfun_0.57                       S4Arrays_1.10.1                 mime_0.13                       rsconnect_1.10.1               
+#>  [85] survival_3.8-6                  SingleCellExperiment_1.32.0     ellipsis_0.3.3                  fitdistrplus_1.2-6             
+#>  [89] ROCR_1.0-12                     tiledbsoma_2.1.2                nlme_3.1-168                    RcppCCTZ_0.2.14                
+#>  [93] usethis_3.2.1                   bit64_4.6.0-1                   filelock_1.0.3                  RcppAnnoy_0.0.23               
+#>  [97] GenomeInfoDb_1.46.2             rprojroot_2.1.1                 bslib_0.10.0                    irlba_2.3.7                    
+#> [101] KernSmooth_2.23-26              otel_0.2.0                      DBI_1.3.0                       zellkonverter_1.20.1           
+#> [105] duckdb_1.4.3                    tidyselect_1.2.1                processx_3.8.7                  cellxgene.census_1.16.1        
+#> [109] bit_4.6.0                       compiler_4.5.3                  curl_7.0.0                      httr2_1.2.2                    
+#> [113] graph_1.88.1                    rjsoncons_1.3.2                 BiocCheck_1.46.3                h5mread_1.2.1                  
+#> [117] xml2_1.5.2                      nanotime_0.3.13                 desc_1.4.3                      DelayedArray_0.36.1            
+#> [121] plotly_4.12.0                   bookdown_0.46                   checkmate_2.3.4                 scales_1.4.0                   
+#> [125] lmtest_0.9-40                   spdl_0.0.5                      RBGL_1.86.0                     callr_3.7.6                    
+#> [129] rappdirs_0.3.4                  stringr_1.6.0                   digest_0.6.39                   goftest_1.2-3                  
+#> [133] spatstat.utils_3.2-2            rmarkdown_2.31                  basilisk_1.22.0                 XVector_0.50.0                 
+#> [137] base64enc_0.1-6                 htmltools_0.5.9                 pkgconfig_2.0.3                 dbplyr_2.5.2                   
+#> [141] fastmap_1.2.0                   rlang_1.2.0                     htmlwidgets_1.6.4               UCSC.utils_1.6.1               
+#> [145] farver_2.1.2                    jquerylib_0.1.4                 zoo_1.8-15                      jsonlite_2.0.0                 
+#> [149] RCurl_1.98-1.18                 magrittr_2.0.5                  credentials_2.0.3               dotCall64_1.2                  
+#> [153] patchwork_1.3.2                 Rhdf5lib_1.32.0                 Rcpp_1.1.1-1                    reticulate_1.46.0              
+#> [157] stringi_1.8.7                   brio_1.1.5                      MASS_7.3-65                     plyr_1.8.9                     
+#> [161] pkgbuild_1.4.8                  parallel_4.5.3                  listenv_0.10.1                  ggrepel_0.9.8                  
+#> [165] forcats_1.0.1                   deldir_2.0-4                    splines_4.5.3                   tensor_1.5.1                   
+#> [169] ps_1.9.2                        cellxgenedp_1.14.0              RUnit_0.4.33.1                  igraph_2.2.3                   
+#> [173] spatstat.geom_3.7-3             RcppHNSW_0.6.0                  reshape2_1.4.5                  pkgload_1.5.1                  
+#> [177] XML_3.99-0.23                   ttservice_0.5.3                 evaluate_1.0.5                  SeuratObject_5.4.0             
+#> [181] BiocManager_1.30.27             httpuv_1.6.17                   RANN_2.6.2                      tidyr_1.3.2                    
+#> [185] openssl_2.4.2                   purrr_1.2.2                     polyclip_1.10-7                 future_1.70.0                  
+#> [189] scattermore_1.2                 BiocBaseUtils_1.12.0            xtable_1.8-8                    RSpectra_0.16-2                
+#> [193] roxygen2_7.3.3                  later_1.4.8                     viridisLite_0.4.3               gert_2.3.1                     
+#> [197] aws.signature_0.6.0             memoise_2.0.1                   cluster_2.1.8.2                 shinyWidgets_0.9.1             
+#> [201] globals_0.19.1
 ```

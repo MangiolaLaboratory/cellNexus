@@ -21,10 +21,40 @@ source_parquet_files <- c(
   "scTME_2026/0.1.0" = "scTME_metadata.v0.1.0.parquet"
 )
 
-source_census_version <- function(atlas_id) {
-  family <- sub("/.*$", "", atlas_id)
-  family <- sub("^(hca|cellxgene)_", "census_", family)
-  unname(source_census_versions[family])
+# Use the same release mapping for R and for the SQL join.
+source_census_pattern <- "^(hca|cellxgene|census)_([0-9]{4})(/.*)?$"
+source_census_replacement <- "census_\\2"
+
+source_metadata_files <- function(atlas, cache_directory) {
+  checkmate::assert_character(atlas, any.missing = FALSE, min.len = 1L)
+  aliases <- unname(source_atlas_ids[atlas])
+  atlas_ids <- unique(dplyr::coalesce(aliases, atlas))
+  source_ids <- sub(source_census_pattern, source_census_replacement, atlas_ids)
+  census_versions <- unname(source_census_versions[source_ids])
+  census <- !is.na(census_versions)
+
+  filenames <- unname(source_parquet_files[atlas_ids])
+  filenames[census] <- paste0("census_obs_", census_versions[census], ".parquet")
+  unknown <- atlas_ids[is.na(filenames)]
+  if (length(unknown)) {
+    cli::cli_abort("No source metadata is registered for atlas {.val {unknown}}.")
+  }
+  data.frame(
+    atlas_id = atlas_ids, source_id = source_ids, census_version = census_versions,
+    path = file.path(cache_directory, filenames)
+  )
+}
+
+prepare_source_metadata <- function(files) {
+  for (i in which(!file.exists(files$path))) {
+    path <- files$path[[i]]
+    version <- files$census_version[[i]]
+    if (is.na(version)) {
+      sync_remote_files(get_metadata_url(basename(path)), path, progress = TRUE)
+    } else {
+      get_census_metadata(version, parquet_path = path)
+    }
+  }
 }
 
 source_metadata_union <- function(tables) {
@@ -38,46 +68,38 @@ source_metadata_union <- function(tables) {
   dplyr::tbl(con, dbplyr::sql(paste(sql, collapse = "\nUNION ALL BY NAME\n")))
 }
 
-source_metadata_table <- function(atlas_id, con, cache_directory,
-                                  observation_ids = NULL) {
-  census_version <- source_census_version(atlas_id)
-  if (!is.na(census_version)) {
-    path <- file.path(cache_directory, paste0("census_obs_", census_version, ".parquet"))
-    if (file.exists(path) || is.null(observation_ids)) {
-      if (!file.exists(path)) {
-        get_census_metadata(census_version, parquet_path = path)
-      }
-      source <- duckdb_read_parquet(con, path)
-    } else {
-      observations <- get_census_metadata(census_version, observation_ids = observation_ids)
-      name <- basename(tempfile("census_obs_"))
-      duckdb::duckdb_register_arrow(con, name, observations)
-      source <- dplyr::tbl(con, name)
+source_metadata_tables <- function(files, con) {
+  Map(function(atlas_id, version, path) {
+    source <- duckdb_read_parquet(con, path)
+    if (!is.na(version)) {
+      return(source |>
+        dplyr::mutate(
+          atlas_id = !!atlas_id,
+          observation_joinid = as.character(.data$observation_joinid)
+        ))
     }
 
-    return(source |>
-      dplyr::mutate(
-        atlas_id = !!atlas_id,
-        observation_joinid = as.character(.data$observation_joinid)
-      ))
-  }
-
-  filename <- unname(source_parquet_files[atlas_id])
-  if (is.na(filename)) {
-    cli::cli_abort("No source metadata is registered for atlas {.val {atlas_id}}.")
-  }
-  path <- file.path(cache_directory, filename)
-  if (!file.exists(path)) {
-    sync_remote_files(get_metadata_url(filename), path, progress = TRUE)
-  }
-  source <- duckdb_read_parquet(con, path) |>
-    dplyr::filter(.data$atlas_id == !!atlas_id)
-  if ("nfeature_expressed_thresh" %in% colnames(source) &&
-      !"nfeature_expressed_threshold" %in% colnames(source)) {
-    source <- dplyr::rename(source, nfeature_expressed_threshold = "nfeature_expressed_thresh")
-  }
-  source
+    source <- source |> dplyr::filter(.data$atlas_id == !!atlas_id)
+    if ("nfeature_expressed_thresh" %in% colnames(source) &&
+        !"nfeature_expressed_threshold" %in% colnames(source)) {
+      source <- dplyr::rename(source, nfeature_expressed_threshold = "nfeature_expressed_thresh")
+    }
+    source
+  }, files$atlas_id, files$census_version, files$path)
 }
+
+source_join_columns <- list(
+  census = c("dataset_id", "observation_joinid"),
+  parquet = c("file_id_cellNexus_single_cell", "cell_id")
+)
+
+# Give both key types a common SQL representation. The Parquet cell IDs are
+# integers stored as either integer or double depending on the atlas.
+source_join_expressions <- list(
+  census = c('CAST("dataset_id" AS VARCHAR)', 'CAST("observation_joinid" AS VARCHAR)'),
+  parquet = c('CAST("file_id_cellNexus_single_cell" AS VARCHAR)',
+    'CAST(CAST("cell_id" AS BIGINT) AS VARCHAR)')
+)
 
 #' Get source annotations for cellNexus atlases
 #'
@@ -103,108 +125,105 @@ source_metadata_table <- function(atlas_id, con, cache_directory,
 get_source_metadata <- function(atlas = names(source_atlas_ids),
                                 cache_directory = get_default_cache_dir(),
                                 connection = NULL) {
-  checkmate::assert_character(atlas, any.missing = FALSE, min.len = 1L)
-  aliases <- unname(source_atlas_ids[atlas])
-  atlas_ids <- unique(ifelse(is.na(aliases), atlas, aliases))
+  files <- source_metadata_files(atlas, cache_directory)
+  prepare_source_metadata(files)
   if (is.null(connection)) {
     connection <- DBI::dbConnect(duckdb::duckdb(), read_only = TRUE)
   }
-  tables <- lapply(atlas_ids, source_metadata_table,
-    con = connection, cache_directory = cache_directory
-  )
-  source_metadata_union(tables)
+  source_metadata_union(source_metadata_tables(files, connection))
 }
 
-#' Join source annotations to a cellNexus query
+#' Join cached source annotations to a cellNexus query
 #'
-#' Joins each atlas release to its corresponding source. Census uses
-#' `dataset_id` and `observation_joinid`. Parquet-backed atlases use
-#' `file_id_cellNexus_single_cell` and `cell_id`. Keep these keys and
-#' `atlas_id` in the input query. All input rows are retained, including cells
-#' without source annotations. Repeated source keys for queried cells are an error.
-#' The input query is evaluated once into a temporary DuckDB table so that
-#' source lookups and joins use the same cells after sampling.
+#' Builds a lazy DuckDB left join with one reference to the input query.
+#' Prepare the source files once with [get_source_metadata()] using the same
+#' atlas selection and cache directory.
+#'
+#' Census uses `dataset_id` and `observation_joinid`, scoped to the pinned
+#' Census release. Parquet-backed atlases use `file_id_cellNexus_single_cell`
+#' and `cell_id`, scoped to the full `atlas_id`. Keep `atlas_id` and the keys
+#' for the selected source types in the input query.
 #'
 #' @param metadata Lazy DuckDB query returned by [get_metadata()].
-#' @inheritParams get_source_metadata
+#' @param cache_directory Directory containing the prepared source Parquet files.
+#' @param atlas Atlas names or versioned `atlas_id` values, as in
+#'   [get_source_metadata()]. Defaults to the current releases of all five
+#'   atlases. Input rows outside the selected sources are kept with missing
+#'   source annotations.
 #' @return A lazy DuckDB table. When a source annotation shares an input column
 #'   name, the source column gets the suffix `_source`.
 #' @export
 #' @examples
 #' \dontrun{
+#' get_source_metadata("census_2024")
 #' metadata <- get_metadata() |>
-#'   dplyr::filter(sample_id == "sample_of_interest") |>
-#'   join_source_metadata()
+#'   join_source_metadata(atlas = "census_2024")
 #' }
-join_source_metadata <- function(metadata, cache_directory = get_default_cache_dir()) {
+join_source_metadata <- function(metadata, cache_directory = get_default_cache_dir(),
+                                 atlas = names(source_atlas_ids)) {
   if (!inherits(metadata, "tbl_sql") ||
       !inherits(dbplyr::remote_con(metadata), "duckdb_connection")) {
     cli::cli_abort("{.arg metadata} must be a lazy DuckDB query from {.fun get_metadata}.")
   }
-  if (!"atlas_id" %in% colnames(metadata)) {
-    cli::cli_abort("{.arg metadata} must include {.field atlas_id}.")
+
+  files <- source_metadata_files(atlas, cache_directory)
+  # Historical cellNexus versions can share the same pinned Census snapshot.
+  files <- files[!duplicated(files$source_id), , drop = FALSE]
+  missing_files <- basename(files$path[!file.exists(files$path)])
+  if (length(missing_files)) {
+    cli::cli_abort(c(
+      "Source metadata files are missing from the cache: {.val {missing_files}}.",
+      "i" = "Run {.fun get_source_metadata} with the same {.arg atlas} and {.arg cache_directory} first."
+    ))
   }
 
-  grouping <- dplyr::group_vars(metadata)
-  input_metadata <- metadata |>
-    dplyr::ungroup() |>
-    dplyr::compute()
-  con <- dbplyr::remote_con(input_metadata)
-  atlas_ids <- input_metadata |>
-    dplyr::distinct(.data$atlas_id) |>
-    dplyr::pull("atlas_id")
-  if (anyNA(atlas_ids)) {
-    cli::cli_abort("{.field atlas_id} must be present for every input row.")
-  }
-  if (!length(atlas_ids)) {
-    return(metadata)
+  kinds <- rep("census", nrow(files))
+  kinds[is.na(files$census_version)] <- "parquet"
+  selected_kinds <- unique(kinds)
+  required <- c("atlas_id", unlist(source_join_columns[selected_kinds], use.names = FALSE))
+  missing_columns <- setdiff(required, colnames(metadata))
+  if (length(missing_columns)) {
+    cli::cli_abort("{.arg metadata} must include {.field {missing_columns}} for the selected sources.")
   }
 
-  tables <- lapply(atlas_ids, function(atlas_id) {
-    input <- input_metadata |> dplyr::filter(.data$atlas_id == !!atlas_id)
-    census <- !is.na(source_census_version(atlas_id))
-    keys <- if (census) {
-      c("atlas_id", "dataset_id", "observation_joinid")
-    } else {
-      c("atlas_id", "file_id_cellNexus_single_cell", "cell_id")
-    }
-    missing_keys <- setdiff(keys, colnames(input))
-    if (length(missing_keys)) {
-      cli::cli_abort("Atlas {.val {atlas_id}} requires metadata column{?s} {.field {missing_keys}}.")
-    }
+  con <- dbplyr::remote_con(metadata)
+  tables <- source_metadata_tables(files, con)
+  # Keep the SQL join keys distinct from all input and source columns.
+  key_names <- utils::tail(make.unique(c(
+    colnames(metadata), unlist(lapply(tables, colnames), use.names = FALSE),
+    ".source_atlas", ".source_group", ".source_cell"
+  )), 3L)
 
-    observation_ids <- NULL
-    if (census) {
-      # Pull a bounded set of IDs for small queries to avoid caching the full
-      # snapshot just to annotate a subset. Census soma_joinid is a different ID.
-      ids <- input |>
-        dplyr::filter(!is.na(.data$observation_joinid)) |>
-        dplyr::distinct(.data$observation_joinid) |>
-        utils::head(10001L) |>
-        dplyr::pull("observation_joinid")
-      if (length(ids) <= 10000L) {
-        observation_ids <- as.character(ids)
-      }
-    }
-    source <- source_metadata_table(atlas_id, con, cache_directory, observation_ids)
-    matched_keys <- source |>
-      dplyr::select(dplyr::all_of(keys)) |>
-      dplyr::semi_join(input, by = keys, na_matches = "never")
-    duplicates <- matched_keys |>
-      dplyr::group_by(dplyr::across(dplyr::all_of(keys))) |>
-      dplyr::summarise(matches = dplyr::n(), .groups = "drop") |>
-      dplyr::filter(.data$matches > 1L) |>
-      utils::head(1L) |>
-      dplyr::collect()
-    if (nrow(duplicates)) {
-      cli::cli_abort("Source metadata for atlas {.val {atlas_id}} contains duplicate cell keys.")
-    }
+  sources <- Map(function(table, source_id, kind) {
+    keys <- source_join_expressions[[kind]]
+    table |>
+      dplyr::mutate(
+        !!key_names[1L] := !!source_id,
+        !!key_names[2L] := dbplyr::sql(keys[1L]),
+        !!key_names[3L] := dbplyr::sql(keys[2L])
+      ) |>
+      dplyr::select(-dplyr::all_of(c("atlas_id", source_join_columns[[kind]])))
+  }, tables, files$source_id, kinds)
+  sources <- source_metadata_union(sources)
 
-    dplyr::left_join(input, source, by = keys, suffix = c("", "_source"),
-      na_matches = "never"
+  route <- paste0(
+    'regexp_replace("atlas_id", ', DBI::dbQuoteString(con, source_census_pattern),
+    ", ", DBI::dbQuoteString(con, source_census_replacement), ")"
+  )
+  input_keys <- source_join_expressions[[selected_kinds[1L]]]
+  if (length(selected_kinds) > 1L) {
+    input_keys <- paste0(
+      "CASE WHEN starts_with(", route, ", 'census_') THEN ",
+      source_join_expressions$census, " ELSE ", source_join_expressions$parquet, " END"
     )
-  })
+  }
 
-  result <- source_metadata_union(tables)
-  dplyr::group_by(result, dplyr::across(dplyr::all_of(grouping)))
+  metadata |>
+    dplyr::mutate(
+      !!key_names[1L] := dbplyr::sql(route),
+      !!key_names[2L] := dbplyr::sql(input_keys[1L]),
+      !!key_names[3L] := dbplyr::sql(input_keys[2L])
+    ) |>
+    dplyr::left_join(sources, by = key_names, suffix = c("", "_source"), na_matches = "never") |>
+    dplyr::select(-dplyr::all_of(key_names))
 }

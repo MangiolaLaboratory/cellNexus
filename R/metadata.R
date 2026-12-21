@@ -360,14 +360,13 @@ join_census_table <- function(tbl,
 #'   [Census release changelog](https://chanzuckerberg.github.io/cellxgene-census/cellxgene_census_docsite_data_release_info.html).
 #'   To find the LTS version associated with a specific cellNexus atlas, use
 #'   [get_atlas_versions()].
-#' @param observation_ids Optional Census observation IDs to request.
 #' @param parquet_path Optional output path for a streamed Parquet snapshot.
 #' @return An Arrow Table of human primary-data cell metadata, or the Parquet
 #'   path invisibly when `parquet_path` is supplied.
 #' @importFrom cli cli_abort cli_alert_info
 #' @keywords internal
 #' @noRd
-get_census_metadata <- function(census_version, observation_ids = NULL, parquet_path = NULL) {
+get_census_metadata <- function(census_version, parquet_path = NULL) {
   if (!nzchar(system.file(package = "cellxgene.census"))) {
     cli_abort(c(
       "The {.pkg cellxgene.census} package is required.",
@@ -385,18 +384,8 @@ get_census_metadata <- function(census_version, observation_ids = NULL, parquet_
   on.exit(census$close(), add = TRUE)
   
   metadata <- census$get("census_data")$get("homo_sapiens")$get("obs")
-  value_filter <- "is_primary_data == 'TRUE'"
-  if (!is.null(observation_ids)) {
-    if (!length(observation_ids)) {
-      # Return an empty table with the source schema.
-      return(metadata$read(value_filter = "is_primary_data == 'TRUE' & is_primary_data == 'FALSE'")$concat())
-    }
-    ids <- paste(encodeString(observation_ids, quote = '"'), collapse = ", ")
-    value_filter <- paste0(value_filter, " & observation_joinid %in% c(", ids, ")")
-  }
-
   cli_alert_info("Reading Census obs table.")
-  observations <- metadata$read(value_filter = value_filter)
+  observations <- metadata$read(value_filter = "is_primary_data == 'TRUE'")
   if (is.null(parquet_path)) {
     return(observations$concat())
   }

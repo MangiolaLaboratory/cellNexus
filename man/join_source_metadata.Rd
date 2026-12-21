@@ -2,33 +2,43 @@
 % Please edit documentation in R/source_metadata.R
 \name{join_source_metadata}
 \alias{join_source_metadata}
-\title{Join source annotations to a cellNexus query}
+\title{Join cached source annotations to a cellNexus query}
 \usage{
-join_source_metadata(metadata, cache_directory = get_default_cache_dir())
+join_source_metadata(
+  metadata,
+  cache_directory = get_default_cache_dir(),
+  atlas = names(source_atlas_ids)
+)
 }
 \arguments{
 \item{metadata}{Lazy DuckDB query returned by \code{\link[=get_metadata]{get_metadata()}}.}
 
-\item{cache_directory}{Directory for source Parquet files. A full Census
-snapshot is read in batches and cached there on first use.}
+\item{cache_directory}{Directory containing the prepared source Parquet files.}
+
+\item{atlas}{Atlas names or versioned \code{atlas_id} values, as in
+\code{\link[=get_source_metadata]{get_source_metadata()}}. Defaults to the current releases of all five
+atlases. Input rows outside the selected sources are kept with missing
+source annotations.}
 }
 \value{
 A lazy DuckDB table. When a source annotation shares an input column
 name, the source column gets the suffix \verb{_source}.
 }
 \description{
-Joins each atlas release to its corresponding source. Census uses
-\code{dataset_id} and \code{observation_joinid}. Parquet-backed atlases use
-\code{file_id_cellNexus_single_cell} and \code{cell_id}. Keep these keys and
-\code{atlas_id} in the input query. All input rows are retained, including cells
-without source annotations. Repeated source keys for queried cells are an error.
-The input query is evaluated once into a temporary DuckDB table so that
-source lookups and joins use the same cells after sampling.
+Builds a lazy DuckDB left join with one reference to the input query.
+Prepare the source files once with \code{\link[=get_source_metadata]{get_source_metadata()}} using the same
+atlas selection and cache directory.
+}
+\details{
+Census uses \code{dataset_id} and \code{observation_joinid}, scoped to the pinned
+Census release. Parquet-backed atlases use \code{file_id_cellNexus_single_cell}
+and \code{cell_id}, scoped to the full \code{atlas_id}. Keep \code{atlas_id} and the keys
+for the selected source types in the input query.
 }
 \examples{
 \dontrun{
+get_source_metadata("census_2024")
 metadata <- get_metadata() |>
-  dplyr::filter(sample_id == "sample_of_interest") |>
-  join_source_metadata()
+  join_source_metadata(atlas = "census_2024")
 }
 }

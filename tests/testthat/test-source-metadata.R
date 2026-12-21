@@ -106,3 +106,36 @@ test_that("Census cache writes Arrow tables from every iterator batch", {
   expect_identical(write_census_parquet(observations, path), path)
   expect_identical(arrow::read_parquet(path)$observation_joinid, c("a", "b", "c"))
 })
+
+test_that("source lookups use the same cells selected by a random query", {
+  skip_if_not_installed("arrow")
+  path <- tempfile(fileext = ".parquet")
+  on.exit(unlink(path), add = TRUE)
+  metadata_rows <- tibble::tibble(
+    atlas_id = "hca_2024/0.5.0",
+    dataset_id = "dataset",
+    observation_joinid = as.character(seq_len(100L))
+  )
+  arrow::write_parquet(metadata_rows, path)
+  testthat::local_mocked_bindings(
+    get_census_metadata = function(census_version, observation_ids) {
+      arrow::Table$create(
+        dataset_id = rep("dataset", length(observation_ids)),
+        observation_joinid = observation_ids,
+        tissue = rep("blood", length(observation_ids)),
+        cell_type = rep("T cell", length(observation_ids))
+      )
+    }
+  )
+
+  metadata <- get_metadata(cloud_metadata = NULL, local_metadata = path)
+  annotated <- metadata |>
+    dplyr::slice_sample(n = 5L) |>
+    join_source_metadata(cache_directory = tempdir()) |>
+    dplyr::arrange(.data$observation_joinid)
+  result <- dplyr::collect(annotated)
+
+  expect_equal(result$tissue, rep("blood", 5L))
+  expect_equal(result$cell_type, rep("T cell", 5L))
+  expect_equal(dplyr::collect(annotated), result)
+})

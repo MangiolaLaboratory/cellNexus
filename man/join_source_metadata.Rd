@@ -22,6 +22,8 @@ Joins each atlas release to its corresponding source. Census uses
 \code{file_id_cellNexus_single_cell} and \code{cell_id}. Keep these keys and
 \code{atlas_id} in the input query. All input rows are retained, including cells
 without source annotations. Repeated source keys for queried cells are an error.
+The input query is evaluated once into a temporary DuckDB table so that
+source lookups and joins use the same cells after sampling.
 }
 \examples{
 \dontrun{

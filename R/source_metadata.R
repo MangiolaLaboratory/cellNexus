@@ -122,6 +122,8 @@ get_source_metadata <- function(atlas = names(source_atlas_ids),
 #' `file_id_cellNexus_single_cell` and `cell_id`. Keep these keys and
 #' `atlas_id` in the input query. All input rows are retained, including cells
 #' without source annotations. Repeated source keys for queried cells are an error.
+#' The input query is evaluated once into a temporary DuckDB table so that
+#' source lookups and joins use the same cells after sampling.
 #'
 #' @param metadata Lazy DuckDB query returned by [get_metadata()].
 #' @inheritParams get_source_metadata
@@ -144,7 +146,9 @@ join_source_metadata <- function(metadata, cache_directory = get_default_cache_d
   }
 
   grouping <- dplyr::group_vars(metadata)
-  input_metadata <- dplyr::ungroup(metadata)
+  input_metadata <- metadata |>
+    dplyr::ungroup() |>
+    dplyr::compute()
   con <- dbplyr::remote_con(input_metadata)
   atlas_ids <- input_metadata |>
     dplyr::distinct(.data$atlas_id) |>
@@ -183,11 +187,9 @@ join_source_metadata <- function(metadata, cache_directory = get_default_cache_d
       }
     }
     source <- source_metadata_table(atlas_id, con, cache_directory, observation_ids)
-    # Older dbplyr versions cannot inline window filters (e.g. slice_min())
-    # on the right of a semi-join. Render the input as a lazy SQL subquery.
     matched_keys <- source |>
       dplyr::select(dplyr::all_of(keys)) |>
-      dplyr::semi_join(dplyr::collapse(input), by = keys, na_matches = "never")
+      dplyr::semi_join(input, by = keys, na_matches = "never")
     duplicates <- matched_keys |>
       dplyr::group_by(dplyr::across(dplyr::all_of(keys))) |>
       dplyr::summarise(matches = dplyr::n(), .groups = "drop") |>

@@ -10,7 +10,7 @@
 #'   \item{colData}{Cell metadata including sample_id, cell_type_unified_ensemble, nCount_RNA, etc.}
 #'   \item{metadata}{List containing 'data' field with cellNexus-formatted metadata including:
 #'     \itemize{
-#'       \item cell_id: Unique cell identifier
+#'       \item cell_id: Numeric cell index from 1 to 500
 #'       \item sample_id: Sample identifier
 #'       \item cell_type_unified_ensemble: Cell type annotation
 #'       \item nCount_RNA: Number of RNA molecules per cell

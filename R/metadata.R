@@ -401,6 +401,10 @@ get_census_metadata <- function(census_version, observation_ids = NULL, parquet_
     return(observations$concat())
   }
 
+  write_census_parquet(observations, parquet_path)
+}
+
+write_census_parquet <- function(observations, parquet_path) {
   dir.create(dirname(parquet_path), recursive = TRUE, showWarnings = FALSE)
   temporary_path <- tempfile(tmpdir = dirname(parquet_path), fileext = ".parquet")
   on.exit(unlink(temporary_path), add = TRUE)
@@ -411,8 +415,11 @@ get_census_metadata <- function(census_version, observation_ids = NULL, parquet_
     batch$schema, stream,
     properties = arrow::ParquetWriterProperties$create(batch$schema$names)
   )
-  while (!is.null(batch)) {
-    writer$WriteTable(arrow::Table$create(batch), chunk_size = 100000L)
+  repeat {
+    writer$WriteTable(batch, chunk_size = 100000L)
+    if (observations$read_complete()) {
+      break
+    }
     batch <- observations$read_next()
   }
   writer$Close()

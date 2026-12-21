@@ -81,3 +81,24 @@ test_that("source joins use release-specific keys and keep unmatched cells", {
   arrow::write_parquet(dplyr::bind_rows(hta, hta[1, ]), file.path(duplicate_cache, basename(path)))
   expect_error(join_source_metadata(metadata, duplicate_cache), "duplicate cell keys")
 })
+
+test_that("Census cache writes Arrow tables from every iterator batch", {
+  skip_if_not_installed("arrow")
+  path <- tempfile(fileext = ".parquet")
+  on.exit(unlink(path), add = TRUE)
+  batches <- list(
+    arrow::Table$create(observation_joinid = c("a", "b")),
+    arrow::Table$create(observation_joinid = "c")
+  )
+  index <- 0L
+  observations <- list(
+    read_next = function() {
+      index <<- index + 1L
+      batches[[index]]
+    },
+    read_complete = function() index == length(batches)
+  )
+
+  expect_identical(write_census_parquet(observations, path), path)
+  expect_identical(arrow::read_parquet(path)$observation_joinid, c("a", "b", "c"))
+})

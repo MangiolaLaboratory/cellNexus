@@ -64,9 +64,9 @@ test_that("source joins use release-specific keys and keep unmatched cells", {
     }
   )
 
-  con <- DBI::dbConnect(duckdb::duckdb())
-  on.exit(DBI::dbDisconnect(con), add = TRUE)
-  metadata <- dplyr::copy_to(con, input)
+  input_path <- file.path(cache, "input.parquet")
+  arrow::write_parquet(input, input_path)
+  metadata <- get_metadata(cloud_metadata = NULL, local_metadata = input_path, use_cache = FALSE)
   joined <- join_source_metadata(dplyr::group_by(metadata, .data$row), cache)
   expect_s3_class(joined, "tbl_sql")
   expect_identical(dplyr::group_vars(joined), "row")

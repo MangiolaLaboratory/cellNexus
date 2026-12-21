@@ -52,7 +52,7 @@ test_that("create_interface_app() builds an app and generated code updates", {
     session$setInputs(
       cell_type_unified_ensemble = "T cell",
       retrieval_type = "SingleCellExperiment",
-      assay = "counts",
+      assay = "cpm",
       features = ""
     )
     expect_silent(capture.output(full_code()))

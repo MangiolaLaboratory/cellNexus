@@ -24,7 +24,7 @@
 #'         cell_type_unified_ensemble \%LIKE\% "\%cd4\%"
 #'     )
 #'
-#' sce <- get_single_cell_experiment(filtered_metadata)
+#' sce <- get_single_cell_experiment(filtered_metadata, assays = "cpm")
 #' }
 #'
 #' @section Main Functions:

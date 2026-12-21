@@ -13,3 +13,4 @@ pkgdown
 _pkgdown.yml
 index.md
 ATLAS_VERSIONS.md
+^\.Rproj\.user\.backup$

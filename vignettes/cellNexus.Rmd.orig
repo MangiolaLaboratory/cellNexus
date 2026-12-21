@@ -94,7 +94,7 @@ By default, `get_metadata()` loads harmonised annotations. Metadata is saved to 
 
 The unified pseudobulk AnnData object was pre-generated outside of this vignette applying quality control and retaining at least 15,000 intersecting genes across samples and hosted on Zenodo to avoid lengthy recompilation. Download the latest version: [pseudobulk_se.h5ad](https://zenodo.org/records/22668580/files/pseudobulk_se.h5ad?download=1). For all versions: [10.5281/zenodo.22668580](https://zenodo.org/records/22668580).
 
-The following sections demonstrate the metadata, quality control, generation of raw and normalised counts, and pseudobulk construction for the specified query.
+The following sections demonstrate the metadata, quality control, generation of normalised counts, and pseudobulk construction for the specified query.
 
 
 ```{r load-metadata}
@@ -136,22 +136,6 @@ metadata |>
 
 ## Download single-cell RNA sequencing counts 
 
-### Query raw counts
-
-```{r get-sce-counts}
-single_cell_counts <-
-  metadata |>
-  dplyr::filter(
-    self_reported_ethnicity == "African American" &
-      assay == "10x 3' v3" &
-      tissue == "breast" &
-      cell_type == "T cell"
-  ) |>
-  get_single_cell_experiment()
-
-single_cell_counts
-```
-
 ### Query counts scaled per million
 
 ```{r get-sce-cpm}
@@ -181,6 +165,21 @@ single_cell_sct <-
   get_single_cell_experiment(assays = "sct")
 
 single_cell_sct
+```
+
+### Query Ranked counts
+```{r get-sce-rank}
+single_cell_rank <-
+  metadata |>
+  dplyr::filter(
+    self_reported_ethnicity == "African American" &
+      assay == "10x 3' v3" &
+      tissue == "breast" &
+      cell_type == "T cell"
+  ) |>
+  get_single_cell_experiment(assays = "rank")
+
+single_cell_rank
 ```
 
 ### Query pseudobulk
@@ -235,7 +234,7 @@ single_cell_cpm
 This convert the H5 SingleCellExperiment to Seurat so it might take long time and occupy a lot of memory depending on how many cells you are requesting.
 
 ```{r get-seurat}
-seurat_counts <-
+seurat_cpm <-
   metadata |>
   dplyr::filter(
     self_reported_ethnicity == "African American" &
@@ -243,9 +242,9 @@ seurat_counts <-
       tissue == "breast" &
       cell_type == "T cell"
   ) |>
-  get_seurat()
+  get_seurat(assays = "cpm")
 
-seurat_counts
+seurat_cpm
 ```
 
 By default, data is downloaded to `get_default_cache_dir()` output. If memory is a concern, users can specify a custom path to metadata and counts `cache_directory` argument. 
@@ -266,8 +265,8 @@ In addition, an `.rds` saved in this way is not portable: you will not be able
 to share it with other users.
 
 ```{r save-rds, eval=FALSE}
-single_cell_counts |>
-  saveRDS("single_cell_counts.rds")
+single_cell_cpm |>
+  saveRDS("single_cell_cpm.rds")
 ```
 
 ### Saving as HDF5 (slow saving, fast reading)
@@ -282,9 +281,9 @@ However this `.hdf5` has the disadvantage of being larger than the corresponding
 # ! IMPORTANT if you save 200K+ cells
 HDF5Array::setAutoBlockSize(size = 1e+09)
 
-single_cell_counts |>
+single_cell_cpm |>
   HDF5Array::saveHDF5SummarizedExperiment(
-    "single_cell_counts",
+    "single_cell_cpm",
     replace = TRUE,
     as.sparse = TRUE,
     verbose = TRUE
@@ -299,8 +298,8 @@ The `H5AD` format is the HDF5 disk representation of the AnnData object and is w
 However this `.h5ad` saving strategy has a bottleneck of handling columns with only NA values of a `SingleCellExperiment` metadata. 
 
 ```{r save-h5ad, eval=FALSE}
-single_cell_counts |>
-  anndataR::write_h5ad("single_cell_counts.h5ad",
+single_cell_cpm |>
+  anndataR::write_h5ad("single_cell_cpm.h5ad",
     compression = "gzip",
     verbose = TRUE
   )
@@ -385,9 +384,20 @@ and `atlas_id` (e.g cellxgene/dd-mm-yy) columns in the metadata. See metadata st
 ```{r integrate-local-setup}
 # Set up local cache and paths
 local_cache <- tempdir()
-layer <- "counts"
+layer <- "cpm"
 meta_path <- file.path(local_cache, "pbmc3k_metadata.parquet")
 data(pbmc3k_sce)
+
+# pbmc3k_sce stores a counts assay. Convert it to CPM so the file written
+# into the cpm directory contains a cpm assay.
+counts_mat <- SummarizedExperiment::assay(pbmc3k_sce, "counts")
+cpm_mat <- sweep(
+  as.matrix(counts_mat),
+  2,
+  Matrix::colSums(counts_mat) / 1e6,
+  "/"
+)
+pbmc3k_cpm <- SingleCellExperiment::SingleCellExperiment(assays = list(cpm = cpm_mat))
 
 # Extract and prepare metadata
 pbmc3k_metadata <- pbmc3k_sce |>
@@ -416,14 +426,14 @@ pbmc3k_sce |>
   purrr::pluck("data") |>
   arrow::write_parquet(meta_path)
 
-# Save SCE object
-pbmc3k_sce |>
+# Save the CPM object
+pbmc3k_cpm |>
   anndataR::write_h5ad(sce_path, compression = "gzip", mode = "w")
 ```
 
 ```{r integrate-local-query}
 # A cellNexus file
-file_id_from_cloud <- "e52795dec7b626b6276b867d55328d9f___1.h5ad"
+file_id_from_cloud <- "1fe41e4a519552a0f1306359991e586c___1.h5ad"
 file_id_local <- basename(sce_path)
 
 get_metadata(
@@ -434,7 +444,7 @@ get_metadata(
   # For illustration purpose, only filter a selected cloud metadata and the saved metadata
   dplyr::filter(file_id_cellNexus_single_cell %in% c(file_id_from_cloud, file_id_local)) |>
   dplyr::select(cell_id, sample_id, dataset_id, cell_type_unified_ensemble, atlas_id, file_id_cellNexus_single_cell) |>
-  get_single_cell_experiment(cache_directory = local_cache)
+  get_single_cell_experiment(cache_directory = local_cache, assays = "cpm")
 ```
 
 # Cell metadata

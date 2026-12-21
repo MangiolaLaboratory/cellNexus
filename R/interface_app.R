@@ -246,8 +246,8 @@ create_interface_app <- function(ui_choices, return_as_list = FALSE) {
     selectInput(
       inputId = "assay",
       label = "Assay",
-      choices = c("counts", "cpm", "sct"),
-      selected = "counts"
+      choices = c("cpm", "rank", "sct"),
+      selected = "cpm"
     ),
     conditionalPanel(
       condition = "input.retrieval_type == 'metacell'",
@@ -318,7 +318,8 @@ create_interface_app <- function(ui_choices, return_as_list = FALSE) {
     })
 
     # Restrict assay choices based on retrieval type:
-    # pseudobulk and metacell only support "counts"; SCE and Seurat support all three.
+    # pseudobulk and metacell still use "counts"; SCE and Seurat use cpm, rank, and sct.
+    single_cell_assays <- c("cpm", "rank", "sct")
     observeEvent(input$retrieval_type, {
       if (input$retrieval_type %in% c("pseudobulk", "metacell")) {
         updateSelectInput(session, "assay",
@@ -328,8 +329,8 @@ create_interface_app <- function(ui_choices, return_as_list = FALSE) {
       } else {
         current <- isolate(input$assay)
         updateSelectInput(session, "assay",
-          choices  = c("counts", "cpm", "sct"),
-          selected = if (current %in% c("counts", "cpm", "sct")) current else "counts"
+          choices  = single_cell_assays,
+          selected = if (current %in% single_cell_assays) current else "cpm"
         )
       }
     })

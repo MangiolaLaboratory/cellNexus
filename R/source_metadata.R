@@ -183,9 +183,11 @@ join_source_metadata <- function(metadata, cache_directory = get_default_cache_d
       }
     }
     source <- source_metadata_table(atlas_id, con, cache_directory, observation_ids)
+    # Older dbplyr versions cannot inline window filters (e.g. slice_min())
+    # on the right of a semi-join. Render the input as a lazy SQL subquery.
     matched_keys <- source |>
       dplyr::select(dplyr::all_of(keys)) |>
-      dplyr::semi_join(input, by = keys, na_matches = "never")
+      dplyr::semi_join(dplyr::collapse(input), by = keys, na_matches = "never")
     duplicates <- matched_keys |>
       dplyr::group_by(dplyr::across(dplyr::all_of(keys))) |>
       dplyr::summarise(matches = dplyr::n(), .groups = "drop") |>

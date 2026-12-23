@@ -33,6 +33,7 @@ jobs:
             any::pkgdown
             any::rmarkdown
             any::knitr
+            BH=url::https://cran.r-project.org/src/contrib/Archive/BH/BH_1.90.0-1.tar.gz
           needs: website
 
       - name: Install package

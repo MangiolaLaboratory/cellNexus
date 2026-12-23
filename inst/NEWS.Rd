@@ -1,6 +1,15 @@
 \name{NEWS}
 \title{News for Package \pkg{cellNexus}}
 
+\section{News in version 1.1.3}{
+\itemize{
+    \item For HTA parquet files, \code{get_metadata()} now returns the
+    harmonised cellNexus columns. Join keys are retained so source metadata
+    can be added afterwards.
+    \item Added the \code{prostate_2026} metadata alias for
+    \code{prostate_metadata.v0.3.4.parquet}.
+}}
+
 \section{News in version 1.0.1}{
 \itemize{
     \item The \code{counts} assay is no longer available from

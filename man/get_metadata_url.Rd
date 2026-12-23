@@ -11,9 +11,10 @@ get_metadata_url(databases = c("hca_2024"))
 }
 \arguments{
 \item{databases}{A character vector of atlas aliases or raw parquet
-filenames. Recognised aliases are \code{"hca_2024"}
-Raw filenames (e.g. \code{"atlas_versions.parquet"}) are passed through
-unchanged and are intended for internal package use.}
+filenames. Recognised aliases are \code{"hca_2024"}, \code{"hca_2025"},
+\code{"hta_2026"}, \code{"scTME_2026"}, and \code{"prostate_2026"}.
+Raw filenames (e.g. \code{"atlas_versions.parquet"} or
+\code{"prostate_metadata.v0.3.4.parquet"}) are passed through unchanged.}
 }
 \value{
 A character vector of URLs to parquet files

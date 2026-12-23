@@ -15,15 +15,19 @@ cache <- rlang::env(
 #' @noRd
 metadata_aliases <- c(
   hca_2024 = "hca2024_v2.4.0.parquet",
-  hca_2025 = "hca2025_v0.2.0.parquet"
+  hca_2025 = "hca2025_v0.2.0.parquet",
+  hta_2026 = "hta_2026.v0.3.0.parquet",
+  scTME_2026 = "scTME_metadata.v0.2.0.parquet",
+  prostate_2026 = "prostate_metadata.v0.3.4.parquet"
 )
 
 #' Returns the URLs for all metadata files
 #'
 #' @param databases A character vector of atlas aliases or raw parquet
-#'   filenames. Recognised aliases are `"hca_2024"`
-#'   Raw filenames (e.g. `"atlas_versions.parquet"`) are passed through
-#'   unchanged and are intended for internal package use.
+#'   filenames. Recognised aliases are `"hca_2024"`, `"hca_2025"`,
+#'   `"hta_2026"`, `"scTME_2026"`, and `"prostate_2026"`.
+#'   Raw filenames (e.g. `"atlas_versions.parquet"` or
+#'   `"prostate_metadata.v0.3.4.parquet"`) are passed through unchanged.
 #' @export
 #' @return A character vector of URLs to parquet files
 #' @examples
@@ -219,14 +223,15 @@ get_metadata <- function(cloud_metadata = get_metadata_url("hca_2024"),
 
   if (!is.null(cached_connection) && isTRUE(use_cache)) {
     # If the file list is identical, just re-use the database table
-    cached_connection
+    table <- cached_connection
   } else {
     table <- duckdb() |>
       dbConnect(drv = _, read_only = TRUE) |>
       duckdb_read_parquet(path = all_parquet)
     cache$metadata_table[[hash]] <- table
-    table
   }
+
+  restrict_hta_metadata_columns(table, all_parquet)
 }
 
 #' Retrieve cellNexus cell communication ligand–receptor strength as a data frame.
@@ -350,22 +355,45 @@ join_census_table <- function(tbl,
 #' Retrieve cell-level metadata from CZ CELLxGENE Census
 #'
 #' Fetches cell-level metadata for human primary-data cells directly from the
-#' CZ CELLxGENE Census using the Long-Term Stable (LTS) release. The result is
-#' a standard Arrow Table that can be registered at the same connection
-#' as `get_metadata()`, and joined via shared keys such as
-#' `observation_joinid` and `dataset_id`.
+#' CZ CELLxGENE Census using the Long-Term Stable (LTS) release. The result
+#' keeps the original Census annotations, including the join keys
+#' `dataset_id` and `observation_joinid`, so it can be attached to
+#' [get_metadata()].
+#'
+#' HCA 2024 was built from Census `2024-07-01`. HCA 2025 was built from Census
+#' `2025-11-08`.
 #'
 #' @param census_version A character string specifying the Census LTS version
 #'   to query. For available LTS versions see the
 #'   [Census release changelog](https://chanzuckerberg.github.io/cellxgene-census/cellxgene_census_docsite_data_release_info.html).
 #'   To find the LTS version associated with a specific cellNexus atlas, use
 #'   [get_atlas_versions()].
-#' @return A standard Arrow Table of human primary-data cell metadata from the Census,
-#'   materialized from the lazy SOMA iterator.
+#' @param cache_directory Directory used to cache the packaged Census parquet
+#'   table.
+#' @param use_cache If `TRUE`, reuse a previously packaged parquet file.
+#' @return An Arrow Table of human primary-data cell metadata from the Census.
 #' @importFrom cli cli_abort cli_alert_info
 #' @keywords internal
 #' @noRd
-get_census_metadata <- function(census_version) {
+get_census_metadata <- function(census_version = "2024-07-01",
+                                cache_directory = get_default_cache_dir(),
+                                use_cache = TRUE) {
+  if (!is.character(census_version) || length(census_version) != 1L ||
+      !nzchar(census_version)) {
+    cli_abort("{.arg census_version} must be a single Census LTS version string.")
+  }
+  if (!requireNamespace("arrow", quietly = TRUE)) {
+    cli_abort("The {.pkg arrow} package is required to read Census metadata.")
+  }
+
+  packaged_path <- file.path(
+    cache_directory, "census_source", paste0("census_obs_", census_version, ".parquet")
+  )
+  if (isTRUE(use_cache) && file.exists(packaged_path)) {
+    census_metadata <- arrow::read_parquet(packaged_path, as_data_frame = FALSE)
+    return(mark_census_metadata(census_metadata, packaged_path, census_version))
+  }
+
   if (!nzchar(system.file(package = "cellxgene.census"))) {
     cli_abort(c(
       "The {.pkg cellxgene.census} package is required.",
@@ -376,18 +404,31 @@ get_census_metadata <- function(census_version) {
       )
     ))
   }
-  
+
   cli_alert_info("Opening Census version {census_version}.")
   open_soma <- getExportedValue("cellxgene.census", "open_soma")
   census <- open_soma(census_version = census_version)
   on.exit(census$close(), add = TRUE)
-  
+
   metadata <- census$get("census_data")$get("homo_sapiens")$get("obs")
-  
+
   cli_alert_info("Reading Census obs table.")
   census_metadata <- metadata$read(
     value_filter = "is_primary_data == 'TRUE'"
   )$concat()
+
+  dir.create(dirname(packaged_path), recursive = TRUE, showWarnings = FALSE)
+  arrow::write_parquet(census_metadata, packaged_path)
+  mark_census_metadata(census_metadata, packaged_path, census_version)
+}
+
+#' Keep the cached parquet path with the Census table for lazy joins.
+#' @keywords internal
+#' @noRd
+mark_census_metadata <- function(census_metadata, packaged_path, census_version) {
+  attr(census_metadata, "cellnexus_source_parquet") <- packaged_path
+  attr(census_metadata, "cellnexus_census_version") <- census_version
+  census_metadata
 }
 
 #' Retrieve Metadata from CELLxGENE Data Portal

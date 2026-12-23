@@ -243,7 +243,7 @@ downsample_metadata <- function(
   cellnexus_output = "sample_hca2024_v2.4.0.parquet",
   census_version = "2024-07-01"
 ) {
-  census_metadata <- get_census_metadata(census_version)
+  census_metadata <- get_census_metadata(census_version = census_version)
   metadata <- get_metadata()
   con <- dbplyr::remote_con(metadata)
   duckdb::duckdb_register_arrow(con, "census_metadata", census_metadata)
